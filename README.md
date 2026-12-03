@@ -31,7 +31,7 @@ flowchart TD
   P[Browser-local profile and bookmarks] --> U
 ```
 
-Source approval is an explicit operator review step, not a claim that the system can prove every publisher's legitimacy autonomously. Third-party feeds supply leads, not authoritative records. Structured extraction can be inaccurate even when quoted evidence exists. Eligibility with unresolved requirements stays unconfirmed rather than becoming a mandatory exclusion. Applications are completed on external official sites, never submitted by this app.
+Source approval is an explicit operator review step, not a claim that the system can prove every publisher's legitimacy autonomously. Third-party feeds supply leads, not authoritative records. Curated Opportunities Corners leads receive higher queue priority. A conservative keyword filter skips clearly unrelated Google Alerts (e.g. surf warnings, racing and crypto bonuses) unless academic signals are present. Unknown or ambiguous titles remain eligible for review; relevance ranking never replaces source validation. Structured extraction can be inaccurate even when quoted evidence exists. Eligibility with unresolved requirements stays unconfirmed rather than becoming a mandatory exclusion. Applications are completed on external official sites, never submitted by this app.
 
 ## Technology
 

@@ -22,7 +22,7 @@ try{
  if(!["api","olostep"].includes(provider))console.warn("Unsupported scheduled extraction provider; use a supported model API.");
  try{for(const raw of JSON.parse(readFileSync("data/alert-links.json","utf8")).slice(0,300))enqueue(db,raw,"alert-import",now);}catch(e){if(e.code!=="ENOENT"){report.errors++;console.warn("Invalid alert link import");}}
  const alertReport=await ingestAlerts(db,process.env.RADAR_ALERT_FEEDS,now);
- report.feeds=alertReport.feeds;report.alertLinks=alertReport.links;report.alertQueued=alertReport.queued;report.alertErrors=alertReport.errors;report.errors+=alertReport.errors;
+ report.feeds=alertReport.feeds;report.alertLinks=alertReport.links;report.alertQueued=alertReport.queued;report.alertFiltered=alertReport.filtered;report.alertErrors=alertReport.errors;report.errors+=alertReport.errors;
  if(process.env.OLOSTEP_API_KEY&&process.argv.includes("--search")){
  const result=await runSearches(db,q=>searchOlostep(q,process.env.OLOSTEP_API_KEY),now);
  report.searches=result.success;report.searchAttempts=result.attempted;report.searchFailures=result.failures;report.errors+=result.errors;
