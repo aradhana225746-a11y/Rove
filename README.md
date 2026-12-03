@@ -41,3 +41,6 @@ The source adapters now also cover NIT Calicut RCAI, Euroculture and RESCO. Date
 
 ### Key-free continuous employer discovery
 Nine verified Greenhouse employer boards are monitored via their public GET API. Only student programme/internship titles are accepted, and URLs are restricted to each verified employer tenant. Complete snapshots close removed jobs; failed/incomplete snapshots retain previous data. Explicit title-level eligibility is matched; other requirements remain unconfirmed. No application submission or candidate data is used.
+
+### Source review and discovery budget
+Search attempts are capped at three per UTC day, including failed requests. Each result is saved to a durable queue before extraction. Unknown hosts await review; approved candidates are retried with backoff on transient errors. Use npm run sources -- list, npm run sources -- approve exact.host "Organisation", or npm run sources -- reject exact.host "Organisation". Confirm the domain belongs to a legitimate publisher before approval. Rejected domains are not fetched or shown. Private alert-management links and token-bearing URLs are excluded.
