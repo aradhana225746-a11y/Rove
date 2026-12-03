@@ -3,8 +3,12 @@ import { openDb, feed } from "../../../lib/db.mjs";
 export const runtime="nodejs";
 export async function POST(request:Request){
   try{
-    const raw=await request.text();
-    if(raw.length>16000)return NextResponse.json({error:"Request too large"},{status:413});
+    if(Number(request.headers.get("content-length"))>16000)return NextResponse.json({error:"Request too large"},{status:413});
+    const reader=request.body?.getReader();
+    if(!reader)return NextResponse.json({error:"Missing request body"},{status:400});
+    const chunks:Uint8Array[]=[];let size=0;
+    while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16000){await reader.cancel();return NextResponse.json({error:"Request too large"},{status:413});}chunks.push(value);}
+    const raw=Buffer.concat(chunks).toString("utf8");
     const {profile,offset,all,demo}=JSON.parse(raw);
     const db=openDb();
     try{return NextResponse.json(feed(db,profile,{offset,all:all===true,demo:demo===true}),{headers:{"Cache-Control":"no-store"}});}

@@ -36,3 +36,8 @@ Set RADAR_ALERT_FEEDS to comma-separated Google Alerts Atom feed URLs (not mail 
 docker compose up -d --build
 ```
 The service listens on 127.0.0.1:39128; attach an HTTPS reverse proxy to expose it publicly. A host cron job can run discovery with flock every six hours. Search runs at most once per day after a successful three-query batch. Optional one-time sanitized public alert URLs may be imported as a JSON array in ignored data/alert-links.json.
+
+The source adapters now also cover NIT Calicut RCAI, Euroculture and RESCO. Date-only and month-only deadline information is displayed without invented times. Open records not rechecked within 48 hours display as unconfirmed. Unapproved candidate URLs are queued for manual domain review; the optional LLM is required for general extraction. The public API limits request bodies to 16 KB.
+
+### Key-free continuous employer discovery
+Nine verified Greenhouse employer boards are monitored via their public GET API. Only student programme/internship titles are accepted, and URLs are restricted to each verified employer tenant. Complete snapshots close removed jobs; failed/incomplete snapshots retain previous data. Explicit title-level eligibility is matched; other requirements remain unconfirmed. No application submission or candidate data is used.
