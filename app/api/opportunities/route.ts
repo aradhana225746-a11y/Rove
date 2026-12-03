@@ -9,9 +9,9 @@ export async function POST(request:Request){
     const chunks:Uint8Array[]=[];let size=0;
     while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16000){await reader.cancel();return NextResponse.json({error:"Request too large"},{status:413});}chunks.push(value);}
     const raw=Buffer.concat(chunks).toString("utf8");
-    const {profile,offset,all,demo}=JSON.parse(raw);
+    const {profile,offset,all,demo,view,query,category,saved}=JSON.parse(raw);
     const db=openDb();
-    try{return NextResponse.json(feed(db,profile,{offset,all:all===true,demo:demo===true}),{headers:{"Cache-Control":"no-store"}});}
+    try{return NextResponse.json(feed(db,profile,{offset,all:all===true,demo:demo===true,view,query,category,saved}),{headers:{"Cache-Control":"no-store"}});}
     finally{db.close();}
   }catch{return NextResponse.json({error:"Unable to load opportunities"},{status:400});}
 }

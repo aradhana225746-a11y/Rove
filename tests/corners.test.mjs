@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {openDb} from "../lib/db.mjs";
+import {initDiscovery} from "../lib/discovery.mjs";
+import {cornersFeed,cornersArticles,cornersOfficialLinks,ingestCorners} from "../lib/corners.mjs";
+const article="https://opportunitiescorners.com/test-scholarship/";
+const official="https://example.edu/scholarship";
+const xml='<rss><channel><item><link>'+article+'</link></item><item><link>https://evil.example/</link></item></channel></rss>';
+const html='<article><div class="entry-content"><a href="'+official+'">Apply for the scholarship</a><a href="https://instagram.com/x">Official instagram</a><a href="https://evil.example/private?token=x">Apply</a><a href="https://opportunitiescorners.com/another/">Apply for another scholarship</a></div></article>';
+test("publisher feed yields only article links and external application leads",()=>{assert.deepEqual(cornersArticles(xml),[article]);assert.deepEqual(cornersOfficialLinks(html),[official]);});
+test("publisher is only a lead: official link queues, does not publish, and avoids repeated article fetches",async()=>{const db=openDb(":memory:");try{initDiscovery(db);let calls=0;const get=async u=>{calls++;return {html:u===cornersFeed?xml:html}};const now="2026-12-03T00:00:00Z";assert.equal((await ingestCorners(db,now,{fetchPage:get})).queued,1);assert.equal(db.prepare("SELECT url FROM discovery_queue").get().url,official);assert.equal(db.prepare("SELECT count(*) n FROM opportunities").get().n,0);await ingestCorners(db,now,{fetchPage:get});assert.equal(calls,3);}finally{db.close();}});

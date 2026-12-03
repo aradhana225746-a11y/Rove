@@ -1,3 +1,4 @@
+import {ingestCorners} from "../lib/corners.mjs";
 import {ingestAlerts} from "../lib/alerts.mjs";
 import {initDiscovery,enqueue,nextCandidates,deferCandidate,finishCandidate,runSearches,claimExtraction,recordExtraction} from "../lib/discovery.mjs";
 import {extractAntigravity,pageInput} from "../lib/antigravity.mjs";
@@ -22,6 +23,8 @@ try{
  const result=await runSearches(db,q=>searchOlostep(q,process.env.OLOSTEP_API_KEY),now);
  report.searches=result.success;report.searchAttempts=result.attempted;report.errors+=result.errors;
  }
+ const corners=await ingestCorners(db,now);
+ report.cornersArticles=corners.articles;report.cornersLinks=corners.links;report.cornersQueued=corners.queued;report.errors+=corners.errors;
  if(hasLLM)for(const r of nextCandidates(db,now,20))if(!candidates.has(r.url))candidates.set(r.url,{url:r.url,attempts:r.attempts});
  // Retain known approved pages from prior runs so changes are revisited.
  for(const r of db.prepare("SELECT DISTINCT source_url FROM opportunities WHERE demo=0 AND board_key IS NULL AND status!='closed' LIMIT 50").all())if(!candidates.has(r.source_url))candidates.set(r.source_url,{url:r.source_url});

@@ -53,3 +53,6 @@ At https://www.google.com/alerts, edit or create an alert and choose RSS feed as
 
 ### Personalised matching
 Profiles remain browser-local. The feed excludes conflicts with explicitly stated mandatory constraints, prioritises open listings and matching criteria, and uses title-based discipline clues only for ranking, not eligibility exclusions. Funding and location preferences retain unknown values. Match counts describe only stated criteria and do not guarantee eligibility. Country selections use ISO country codes; alternative citizenship/residency paths remain in human-readable eligibility text. Explore all bypasses profile filters.
+
+### Dashboard and additional publisher leads
+The dashboard supports search, category filters, For you, Explore all, Closing soon (7 days), Newly added (7 days), and up to 200 browser-local bookmarks, including closed opportunities. Existing records without a known first discovery date are not misleadingly marked new. The Opportunities Corners public RSS feed is polled by the existing worker; external application links from articles enter the normal source review queue. The publisher is never an approved primary opportunity source, and no Instagram account or browser session is required.
