@@ -1,17 +1,19 @@
-import {initDiscovery,enqueue,nextCandidates,deferCandidate,finishCandidate,runSearches} from "../lib/discovery.mjs";
+import {initDiscovery,enqueue,nextCandidates,deferCandidate,finishCandidate,runSearches,claimExtraction,recordExtraction} from "../lib/discovery.mjs";
+import {extractAntigravity,pageInput} from "../lib/antigravity.mjs";
 import {boards,fetchBoard,syncBoard} from "../lib/boards.mjs";
 import {readFileSync} from "node:fs";
 import {openDb} from "../lib/db.mjs";
 import {sources,trusted,canonical,feedLinks,readPage,parseKnown,saveOpportunity,queries,searchOlostep,extractAI,contentHash} from "../lib/ingest.mjs";
 import {validSource} from "../lib/source.mjs";
 const db=openDb(),now=new Date().toISOString();
-const report={boards:0,boardPublished:0,boardClosed:0,checked:0,saved:0,unchanged:0,unapproved:0,errors:0,searches:0,feeds:0};
+const report={boards:0,boardPublished:0,boardClosed:0,checked:0,saved:0,unchanged:0,unapproved:0,errors:0,searches:0,feeds:0,extractions:0,extractionTokens:0};
 try{
  const seed=db.prepare("INSERT OR IGNORE INTO sources(host,organisation) VALUES(?,?)");for(const [host,org] of Object.entries(trusted))seed.run(host,org);
  initDiscovery(db);
  const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
  const candidates=new Map(sources.map(s=>[s.url,s]));
- const hasLLM=Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
+ const provider=process.env.RADAR_EXTRACTION_PROVIDER||"api";
+ const hasLLM=provider==="antigravity"||Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
  try{for(const raw of JSON.parse(readFileSync("data/alert-links.json","utf8")).slice(0,300))enqueue(db,raw,"alert-import",now);}catch(e){if(e.code!=="ENOENT"){report.errors++;console.warn("Invalid alert link import");}}
  for(const url of (process.env.RADAR_ALERT_FEEDS||"").split(",").map(s=>s.trim()).filter(Boolean).slice(0,25)){
  try{const u=new URL(url);if(u.hostname!=="www.google.com"||!u.pathname.startsWith("/alerts/feeds/"))throw Error("Invalid Google Alerts feed");const p=await readPage(u.href,["www.google.com"]);for(const link of feedLinks(p.html))enqueue(db,link,"alert-feed",now);report.feeds++;}catch{report.errors++;console.warn("Alert feed unavailable");}}
@@ -26,13 +28,18 @@ try{
  const url=canonical(s.url);if(!url)continue;
  if(!validSource(url,hosts)){report.unapproved++;continue;}
  try{
- const page=await readPage(url,hosts);report.checked++;const digest=contentHash("parser-v3:"+page.html);
+ const page=await readPage(url,hosts);report.checked++;
+ const kind=s.kind||sources.find(x=>canonical(x.url)===url)?.kind;
+ const digest=contentHash(kind?"parser-v4:"+page.html:"agy-v1:"+JSON.stringify(pageInput(page)));
  const known=db.prepare("SELECT content_hash,result FROM processed_urls WHERE url=?").get(url);
  if(known?.content_hash===digest&&known.result==="processed"){report.unchanged++;db.prepare("UPDATE opportunities SET last_checked=? WHERE source_url=? AND demo=0").run(now,page.url);finishCandidate(db,url);continue;}
- const kind=s.kind||sources.find(x=>canonical(x.url)===url)?.kind;
  let records=kind?parseKnown({...s,kind},page,now):[];
- if(!kind&&process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL)records=await extractAI(page,{url:process.env.LLM_BASE_URL,key:process.env.LLM_API_KEY,model:process.env.LLM_MODEL});
- if(!kind&&!(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL))continue;
+ if(!kind){
+ if(!hasLLM||!claimExtraction(db,url,now,10))continue;
+ if(provider==="antigravity"){const extraction=await extractAntigravity(page,{now});records=extraction.records;recordExtraction(db,url,now,extraction.usage);report.extractionTokens+=extraction.usage.total_tokens||0;}
+ else {records=await extractAI(page,{url:process.env.LLM_BASE_URL,key:process.env.LLM_API_KEY,model:process.env.LLM_MODEL});recordExtraction(db,url,now);}
+ report.extractions++;
+ }
  if(!records.length&&kind){report.errors++;console.warn("Known page parser found no records:",new URL(url).hostname);continue;}
  for(const record of records)if(saveOpportunity(db,record,page.url,now))report.saved++;
  finishCandidate(db,url);
