@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {openDb,feed} from "../lib/db.mjs";
+import {cleanProfile} from "../lib/profile.mjs";
+import {validSource} from "../lib/source.mjs";
+test("source allowlist rejects lookalikes, credentials and unsafe URLs",()=>{assert.equal(validSource("https://careers.example.org/apply",["careers.example.org"]),true);for(const url of ["https://careers.example.org.evil.test/","https://careers.example.org@evil.test/","http://careers.example.org","javascript:alert(1)"])assert.equal(validSource(url,["careers.example.org"]),false);});
+test("profile sanitizes fields and category choices",()=>{const p=cleanProfile({nationality:"in",year:2,interests:["Scholarships","Scholarships","invalid"],level:"Undergraduate"});assert.equal(p.nationality,"IN");assert.equal(p.year,"2");assert.deepEqual(p.interests,["Scholarships"]);});
+test("feed hides explicit conflicts, expired and unverified records; preserves unknown eligibility and separates demo",()=>{const db=openDb(":memory:");try{const insert=db.prepare("INSERT INTO opportunities(id,title,organisation,category,cycle,source_url,last_checked,status,source_valid,demo,years,deadline) VALUES(?,?,?,?,?,?,?,'open',?,?,?,?)");for(const [id,valid,demo,years,deadline] of [["eligible",1,0,'["2"]',null],["unknown",1,0,null,null],["conflict",1,0,'["4"]',null],["expired",1,0,null,"2020-01-01T00:00:00Z"],["unverified",0,0,null,null],["sample",1,1,null,null]])insert.run(id,id,"Example","Early-career programmes","2027","https://example.org","2026-12-03",valid,demo,years,deadline);const p={year:"2",interests:["Early-career programmes"]};assert.deepEqual(feed(db,p).items.map(x=>x.id).sort(),["eligible","unknown"]);assert.deepEqual(feed(db,p,{demo:true}).items.map(x=>x.id),["sample"]);assert.equal(feed(db,p,{limit:1}).hasMore,true);}finally{db.close();}});
+

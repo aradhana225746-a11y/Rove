@@ -1,0 +1,31 @@
+"use client";
+import { useEffect,useState } from "react";
+import { categories, levels, disciplines, fundingOptions, emptyProfile, cleanProfile } from "../lib/profile.mjs";
+type Profile=ReturnType<typeof cleanProfile>;
+type Opportunity={id:string;title:string;organisation:string;category:string;cycle:string;country:string|null;funding:string|null;deadline:string|null;apply_url:string|null;source_url:string;last_checked:string;status:string;eligibility:string|null;summary:string|null};
+const KEY="opportunity-radar.profile.v1";
+export default function Home(){
+  const [ready,setReady]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[draft,setDraft]=useState<Profile>(emptyProfile),[edit,setEdit]=useState(false),[all,setAll]=useState(false),[demo,setDemo]=useState(false),[items,setItems]=useState<Opportunity[]>([]),[more,setMore]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[storageError,setStorageError]=useState("");
+  useEffect(()=>{try{const saved=localStorage.getItem(KEY);if(saved){const p=cleanProfile(JSON.parse(saved));setProfile(p);setDraft(p);}else setEdit(true);}catch{setEdit(true);}setReady(true);},[]);
+  useEffect(()=>{if(!ready||(!profile&&!all))return;const controller=new AbortController();setItems([]);setMore(false);setLoading(true);setError("");fetch("/api/opportunities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({profile,all,demo,offset:0}),signal:controller.signal}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{setItems(d.items);setMore(d.hasMore);}).catch(e=>{if(e.name!=="AbortError")setError("Unable to load opportunities. Try refreshing.");}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return ()=>controller.abort();},[ready,profile,all,demo]);
+  function change(key:keyof Profile,value:string|string[]){setDraft(p=>({...p,[key]:value}));}
+  function save(e:React.FormEvent){e.preventDefault();const p=cleanProfile(draft);try{localStorage.setItem(KEY,JSON.stringify(p));setStorageError("");}catch{setStorageError("Profile cannot be saved in this browser.");}setProfile(p);setDraft(p);setEdit(false);setAll(false);}
+  async function loadMore(){setLoading(true);setError("");try{const r=await fetch("/api/opportunities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({profile,all,demo,offset:items.length})});if(!r.ok)throw Error();const d=await r.json();setItems(old=>[...old,...d.items]);setMore(d.hasMore);}catch{setError("Could not load more.");}finally{setLoading(false);}}
+  const select=(label:string,key:keyof Profile,options:string[])=><label>{label}<select value={String(draft[key])} onChange={e=>change(key,e.target.value)}><option value="">Not specified</option>{options.map(v=><option key={v}>{v}</option>)}</select></label>;
+  if(!ready)return <main>Loading…</main>;
+  return <main><header><div><p className="eyebrow">PERSONAL OPPORTUNITY SCOUT</p><h1>Opportunity Radar</h1><p>Discover. Verify. Apply.</p></div><button onClick={()=>{setDraft(profile||emptyProfile);setEdit(true);}}>Edit profile</button></header>
+  {storageError&&<p role="alert">{storageError}</p>}
+  {edit?<form onSubmit={save}><h2>Your academic profile</h2><p>Saved on this browser until you change it. No account needed.</p><div className="fields">
+    <label>Nationality (two-letter country code)<input maxLength={2} value={draft.nationality} onChange={e=>change("nationality",e.target.value)} placeholder="IN"/></label>
+    <label>Country of residence (two-letter code)<input maxLength={2} value={draft.residence} onChange={e=>change("residence",e.target.value)} placeholder="IN"/></label>
+    {select("Academic level","level",levels)}{select("Year of study","year",["1","2","3","4","5+"])}{select("Discipline","field",disciplines)}
+    <label>Expected graduation year<input inputMode="numeric" maxLength={4} value={draft.graduation} onChange={e=>change("graduation",e.target.value)} placeholder="2028"/></label>
+    {select("Funding preference","funding",fundingOptions)}{select("Preferred location","location",["Anywhere","Domestic","International","Remote"])}
+    </div><fieldset><legend>Opportunity interests (none = all)</legend><div className="checks">{categories.map(c=><label key={c}><input type="checkbox" checked={draft.interests.includes(c)} onChange={e=>change("interests",e.target.checked?[...draft.interests,c]:draft.interests.filter(x=>x!==c))}/>{c}</label>)}</div></fieldset><div className="actions"><button type="submit">Save profile</button><button type="button" onClick={()=>{setEdit(false);setAll(true);}}>Explore without profile</button></div></form>:<section><nav><button aria-pressed={!all} disabled={!profile||loading} onClick={()=>setAll(false)}>For you</button><button aria-pressed={all} disabled={loading} onClick={()=>setAll(true)}>Explore all</button><label className="demo"><input type="checkbox" checked={demo} disabled={loading} onChange={e=>setDemo(e.target.checked)}/> Demo data</label></nav>
+    <p className="muted">{demo?"Synthetic examples only. No real applications.":"Source-validated opportunities. Review original eligibility before applying."}</p>
+    {error&&<p role="alert">{error}</p>}{!loading&&!items.length&&<div className="empty"><h2>No matching opportunities yet</h2><p>{demo?"Change your profile or explore all.":"Live discovery has not been connected yet. Use demo data to preview the experience."}</p></div>}
+    <div className="cards">{items.map(o=><article key={o.id}><p className="eyebrow">{o.category} · {o.status}</p><h2>{o.title}</h2><p>{o.organisation} · {o.country||"Location unspecified"}</p><p>{o.summary}</p><p><strong>Deadline:</strong> {o.deadline?new Date(o.deadline).toLocaleString():"Not specified"}</p><p><strong>Funding:</strong> {o.funding||"Not specified"}</p><p>{o.eligibility||"Check eligibility at the official source."}</p><p className="muted">Source checked: {o.last_checked.slice(0,10)}</p>{!demo&&o.apply_url&&o.status==="open"&&<a href={o.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}{!demo&&<a href={o.source_url} target="_blank" rel="noopener noreferrer">Official source</a>}</article>)}</div>
+    {loading&&<p role="status">Loading opportunities…</p>}{more&&<button disabled={loading} onClick={loadMore}>Load more</button>}</section>}
+  </main>;
+}
+
