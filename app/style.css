@@ -5,7 +5,6 @@
   --ink: #232820;
   --muted: #555b51;
   --green: #4c613e;
-  --sage: #d7e1cb;
   --line: #d7dad2;
 }
 
@@ -258,13 +257,11 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
   .site-header { min-height: 58px; }
   .hero {
     align-items: flex-start;
-    min-height: 262px;
+    min-height: 272px;
     margin-inline: -8px;
-    padding: 26px 22px 100px;
+    padding: 18px 19px 148px;
     background-position: right bottom;
-    background-size: auto 62%;
-    background-color: #f0f3e9;
-    border-radius: 8px;
+    background-size: auto 55%;
   }
   .hero-copy { max-width: 100%; }
   .hero h1 { font-size: clamp(29px, 7vw, 38px); }
@@ -273,7 +270,8 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
   .toolbar { flex-wrap: wrap; }
   .toolbar input { flex: 1 1 100%; }
   .toolbar select { flex: 1; max-width: none; }
-  .feed-nav button { padding-inline: 8px; }
+  .feed-nav { flex-wrap: wrap; column-gap: 2px; }
+  .feed-nav button { padding-inline: 7px; font-size: 13px; }
 }
 
 @media (max-width: 390px) {
