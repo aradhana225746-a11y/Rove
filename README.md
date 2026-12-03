@@ -3,14 +3,14 @@
 Homingo Hack Days MVP: a public, source-validated opportunity directory with persistent, editable academic profiles. The browser stores profile preferences; the API filters and paginates a shared SQLite database. No account, per-visitor AI call, n8n, Redis or PostgreSQL.
 
 ## Run locally
-Node.js 24+ required.
+Node.js 24+ required. AI assistance: ChatGPT; optional configurable OpenAI-compatible LLM and Olostep search.
 ```sh
 npm install
 npm test
 npm run seed
 npm run dev
 ```
-Open http://localhost:3000. Enable **Demo data** to view synthetic examples. Live records are empty until ingestion is connected. No genuine opening is claimed by demo fixtures.
+Open http://localhost:3000. Enable **Demo data** to view synthetic examples. Run npm run discover to fetch supported public official listings. No genuine opening is claimed by demo fixtures.
 
 ## Current implementation
 - Profile onboarding and localStorage persistence; edit or explore all.
@@ -19,8 +19,20 @@ Open http://localhost:3000. Enable **Demo data** to view synthetic examples. Liv
 - Synthetic fixtures and automated unit tests.
 - Dockerfile; persist /app/data using a volume.
 
-## Next milestone
-Implement a single scheduled ingestion script: Google Alerts/RSS + rotating category searches + official sources; deduplicate candidate URLs, retrieve public pages, use one structured LLM extraction, and publish only after source legitimacy is established. Distinguish current applications, historical announcements and unknown status. Store original eligibility text, official application URL, date/timezone evidence and last checked timestamp. Use explicit source review for new domains, never infer legitimacy solely from .edu or an LLM. Do not let webpages issue tool instructions. Recheck known sources and update records. Use UTC ISO timestamps for confirmed deadline instants; leave uncertain dates unset. Do not commit API keys, personal mail, RSS tokens or real student profiles.
+## Discovery pipeline
+The discovery script supports Google Alerts/RSS + rotating category searches + official sources; deduplicate candidate URLs, retrieve public pages, use one structured LLM extraction, and publish only after source legitimacy is established. Distinguish current applications, historical announcements and unknown status. Store original eligibility text, official application URL, date/timezone evidence and last checked timestamp. Use explicit source review for new domains, never infer legitimacy solely from .edu or an LLM. Do not let webpages issue tool instructions. Recheck known sources and update records. Use UTC ISO timestamps for confirmed deadline instants; leave uncertain dates unset. Do not commit API keys, personal mail, RSS tokens or real student profiles.
 
-Profiles persist in the same browser, not across devices; users can clear or edit them. Academic details are self-reported. No automatic eligibility guarantee. No live API integration or deployment in this initial milestone.
+Profiles persist in the same browser, not across devices; users can clear or edit them. Academic details are self-reported. No automatic eligibility guarantee. The CERN and OIST official source adapters work without paid API keys. Optional integrations require the operator to set the ignored local .env file; they have not been tested against live credentials. Unapproved discovery domains stay private pending review. The current allowlist is deliberately conservative. Unknown application status is explicitly labeled.
 
+
+### Run discovery
+```sh
+node --env-file-if-exists=.env scripts/discover.mjs --search
+```
+Set RADAR_ALERT_FEEDS to comma-separated Google Alerts Atom feed URLs (not mail bodies), plus OLOSTEP_API_KEY and LLM_BASE_URL/LLM_MODEL/LLM_API_KEY for broad discovery. With no keys the public source adapters still run. Unknown hosts are queued for review rather than automatically trusted. Review pending_sources in SQLite and approve exact verified domains in sources.
+
+### Local deployment
+```sh
+docker compose up -d --build
+```
+The service listens on 127.0.0.1:39128; attach an HTTPS reverse proxy to expose it publicly. A single host cron job can run discovery with flock every six hours.
