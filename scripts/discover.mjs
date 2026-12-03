@@ -1,3 +1,4 @@
+import {extractOlostep} from "../lib/olostep.mjs";
 import {ingestCorners} from "../lib/corners.mjs";
 import {ingestAlerts} from "../lib/alerts.mjs";
 import {initDiscovery,enqueue,nextCandidates,deferCandidate,finishCandidate,runSearches,claimExtraction,recordExtraction} from "../lib/discovery.mjs";
@@ -14,10 +15,11 @@ try{
  initDiscovery(db);
  const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
  const candidates=new Map(sources.map(s=>[s.url,s]));
- const provider=process.env.RADAR_EXTRACTION_PROVIDER||"api";
- const hasLLM=provider==="api"&&Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
+ const provider=process.env.RADAR_EXTRACTION_PROVIDER||"olostep";
+ const hasLLM=provider==="olostep"?Boolean(process.env.OLOSTEP_API_KEY):provider==="api"&&Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
+ report.extractionCredits=0;
  report.extractionEnabled=hasLLM;
- if(provider!=="api")console.warn("Unsupported scheduled extraction provider; use a supported model API.");
+ if(!["api","olostep"].includes(provider))console.warn("Unsupported scheduled extraction provider; use a supported model API.");
  try{for(const raw of JSON.parse(readFileSync("data/alert-links.json","utf8")).slice(0,300))enqueue(db,raw,"alert-import",now);}catch(e){if(e.code!=="ENOENT"){report.errors++;console.warn("Invalid alert link import");}}
  const alertReport=await ingestAlerts(db,process.env.RADAR_ALERT_FEEDS,now);
  report.feeds=alertReport.feeds;report.alertLinks=alertReport.links;report.alertQueued=alertReport.queued;report.alertErrors=alertReport.errors;report.errors+=alertReport.errors;
@@ -36,13 +38,21 @@ try{
  try{
  const page=await readPage(url,hosts);report.checked++;
  const kind=s.kind||sources.find(x=>canonical(x.url)===url)?.kind;
- const digest=contentHash(kind?"parser-v4:"+page.html:"api-v2:"+JSON.stringify(pageInput(page)));
+ const digest=contentHash(kind?"parser-v4:"+page.html:provider+"-v2:"+JSON.stringify(pageInput(page)));
  const known=db.prepare("SELECT content_hash,result FROM processed_urls WHERE url=?").get(url);
  if(known?.content_hash===digest&&known.result==="processed"){report.unchanged++;db.prepare("UPDATE opportunities SET last_checked=? WHERE source_url=? AND demo=0").run(now,page.url);finishCandidate(db,url);continue;}
  let records=kind?parseKnown({...s,kind},page,now):[];
  if(!kind){
- if(!hasLLM||!claimExtraction(db,url,now,10))continue;
- records=await extractAI(page,{url:process.env.LLM_BASE_URL,key:process.env.LLM_API_KEY,model:process.env.LLM_MODEL,now});recordExtraction(db,url,now);
+ // Preserve manually reviewed snapshots; do not let a model overwrite their eligibility.
+ const manuallyReviewed=!known&&db.prepare("SELECT 1 FROM opportunities WHERE source_url=? AND demo=0 AND board_key IS NULL").get(page.url);
+ if(manuallyReviewed)continue;
+ if(!hasLLM||!claimExtraction(db,url,now,provider==="olostep"?5:10))continue;
+ if(provider==="olostep"){
+ const result=await extractOlostep(page,{key:process.env.OLOSTEP_API_KEY,hosts,now});records=result.records;
+ recordExtraction(db,url,now,{credits:result.credits});report.extractionCredits+=result.credits??20;
+ }else{records=await extractAI(page,{url:process.env.LLM_BASE_URL,key:process.env.LLM_API_KEY,model:process.env.LLM_MODEL,now});recordExtraction(db,url,now);}
+ // An empty extraction is not evidence that existing records remain current.
+ if(!records.length&&db.prepare("SELECT 1 FROM opportunities WHERE source_url=? AND demo=0").get(page.url)){report.extractions++;continue;}
  report.extractions++;
  }
  if(!records.length&&kind){report.errors++;console.warn("Known page parser found no records:",new URL(url).hostname);continue;}
