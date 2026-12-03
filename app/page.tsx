@@ -10,6 +10,9 @@ const countries=countryCodes.map(code=>({code,name:countryName(code)})).sort((a,
 export default function Home(){
   const [ready,setReady]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[draft,setDraft]=useState<Profile>(emptyProfile),[edit,setEdit]=useState(false),[view,setView]=useState<View>("for-you"),[demo,setDemo]=useState(false),[items,setItems]=useState<Opportunity[]>([]),[more,setMore]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[storageError,setStorageError]=useState("");
   const [saved,setSaved]=useState<string[]>([]),[search,setSearch]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[retry,setRetry]=useState(0);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [detail,setDetail]=useState<Opportunity|null>(null);
+  useEffect(()=>{if(detail)dialog.current?.showModal();},[detail]);
   const active=useRef<AbortController|null>(null),offset=useRef(0);
   const all=view==="explore"||view==="saved"||!profile;
   useEffect(()=>{try{const value=localStorage.getItem(KEY);if(value){const p=cleanProfile(JSON.parse(value));setProfile(p);setDraft(p);}else{setEdit(true);setView("explore");}const bookmarks=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");if(Array.isArray(bookmarks))setSaved([...new Set<string>(bookmarks.filter((x:unknown):x is string=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)))].slice(0,200));}catch{setEdit(true);setView("explore");}setReady(true);},[]);
@@ -27,22 +30,114 @@ export default function Home(){
   function loadMore(){if(loading||!more)return;active.current?.abort();const controller=new AbortController();active.current=controller;void fetchPage(false,controller);}
   const select=(label:string,key:keyof Profile,options:string[])=><label>{label}<select value={String(draft[key])} onChange={e=>change(key,e.target.value)}><option value="">Not specified</option>{options.map(v=><option key={v}>{v}</option>)}</select></label>;
   const countrySelect=(label:string,key:"nationality"|"residence")=><label>{label}<select value={draft[key]} onChange={e=>change(key,e.target.value)}><option value="">Not specified</option>{countries.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>;
+  function openDiscover(){
+    if(view==="saved")chooseView(profile?"for-you":"explore");
+    setEdit(false);
+  }
+
+  function openSaved(){
+    if(view!=="saved")chooseView("saved");
+    setEdit(false);
+  }
+
+  function openProfile(){
+    if(edit)return;
+    setDraft(profile||emptyProfile);
+    setEdit(true);
+  }
+
   if(!ready)return <main>Loading…</main>;
-  return <main><header><div><p className="eyebrow">YOUR PERSONAL OPPORTUNITY SCOUT</p><h1>Opportunity Radar</h1><p>Discover internships, scholarships, research and more — from original sources.</p></div><button onClick={()=>{setDraft(profile||emptyProfile);setEdit(true);}}>Edit profile</button></header>
+  return <main>
+    <header className="site-header">
+      <nav className="primary-nav" aria-label="Main navigation">
+        <button type="button" aria-current={!edit&&view!=="saved"?"page":undefined} onClick={openDiscover}>Discover</button>
+        <button type="button" aria-current={!edit&&view==="saved"?"page":undefined} onClick={openSaved}>Saved{saved.length>0?` (${saved.length})`:""}</button>
+        <button type="button" aria-current={edit?"page":undefined} onClick={openProfile}>Profile</button>
+      </nav>
+    </header>
+    {!edit&&view!=="saved"&&<div className="hero">
+      <div className="hero-copy">
+        <h1>Find your next <em>opportunity</em></h1>
+        <p>Explore scholarships, internships and programs{profile?" matched to your profile":" from official sources"}.</p>
+      </div>
+    </div>}
   {storageError&&<p role="alert">{storageError}</p>}
-  {edit?<form onSubmit={save}><h2>Your academic profile</h2><p>Saved on this browser until you change it. Your academic preferences are sent to the server only to filter results; no account needed.</p><div className="fields">
-    {countrySelect("Nationality","nationality")}{countrySelect("Country of residence","residence")}
-    {select("Academic level","level",levels)}{select("Year of study","year",["1","2","3","4","5+"])}{select("Discipline","field",disciplines)}
-    <label>Expected graduation year<input inputMode="numeric" maxLength={4} value={draft.graduation} onChange={e=>change("graduation",e.target.value)} placeholder="2028"/></label>
-    {select("Funding preference","funding",fundingOptions)}{select("Preferred location","location",["Anywhere","Domestic","International","Remote"])}
-    </div><fieldset><legend>Opportunity interests (none = all)</legend><div className="checks">{categories.map(c=><label key={c}><input type="checkbox" checked={draft.interests.includes(c)} onChange={e=>change("interests",e.target.checked?[...draft.interests,c]:draft.interests.filter(x=>x!==c))}/>{c}</label>)}</div></fieldset><div className="actions"><button type="submit">Save profile</button><button type="button" onClick={()=>{setEdit(false);chooseView("explore");}}>Explore without profile</button></div></form>:<section><nav aria-label="Feed views">{views.map(([id,label])=><button key={id} type="button" aria-pressed={view===id} disabled={id==="for-you"&&!profile} onClick={()=>chooseView(id)}>{label}{id==="saved"&&saved.length>0?" ("+saved.length+")":""}</button>)}</nav>
-    <div className="feed-title"><div><h2>{views.find(([id])=>id===view)?.[1]}</h2><p className="muted">{view==="closing"?"Open applications due within seven days.":view==="new"?"Listings first discovered in the last seven days.":view==="saved"?"Your browser-local shortlist, including closed listings.":view==="for-you"?"Ranked for your academic profile.":"Browse source-validated opportunities."}</p></div><label className="demo"><input type="checkbox" checked={demo} onChange={e=>setDemo(e.target.checked)}/> Demo data</label></div>
+  {edit?<section aria-labelledby="profile-heading">
+    <div className="page-intro">
+      <h1 id="profile-heading">Your academic profile</h1>
+      <p>Use your academic details and interests to find relevant opportunities. Your profile is saved in this browser.</p>
+    </div>
+    <form className="profile-form" onSubmit={save}>
+      <fieldset className="profile-section">
+        <legend>Academic details</legend>
+        <div className="fields">
+          {select("Academic level","level",levels)}
+          {select("Year of study","year",["1","2","3","4","5+"])}
+          {select("Discipline","field",disciplines)}
+          <label>Expected graduation year<input inputMode="numeric" maxLength={4} value={draft.graduation} onChange={e=>change("graduation",e.target.value)} placeholder="2028"/></label>
+          {countrySelect("Nationality","nationality")}
+          {countrySelect("Country of residence","residence")}
+        </div>
+      </fieldset>
+      <fieldset className="profile-section">
+        <legend>Opportunity preferences</legend>
+        <div className="fields">
+          {select("Funding preference","funding",fundingOptions)}
+          {select("Preferred location","location",["Anywhere","Domestic","International","Remote"])}
+        </div>
+      </fieldset>
+      <fieldset className="profile-section">
+        <legend>Interests</legend>
+        <p className="muted">Leave all unchecked to include every category.</p>
+        <div className="checks">
+          {categories.map(c=><label key={c}><input type="checkbox" checked={draft.interests.includes(c)} onChange={e=>change("interests",e.target.checked?[...draft.interests,c]:draft.interests.filter(x=>x!==c))}/>{c}</label>)}
+        </div>
+      </fieldset>
+      <div className="actions">
+        <button type="submit">Save profile</button>
+        <button className="secondary" type="button" onClick={()=>{setEdit(false);chooseView("explore");}}>Explore without profile</button>
+      </div>
+    </form>
+  </section>:<section aria-labelledby="feed-heading">
+    {view==="saved"&&<div className="page-intro">
+      <h1 id="feed-heading">Saved opportunities</h1>
+      <p>Revisit listings you’ve bookmarked and check their application deadlines.</p>
+    </div>}
+    <div className={view==="saved"?"feed-title saved-controls":"feed-title"}>
+      {view!=="saved"&&<div>
+        <h2 id="feed-heading">Explore opportunities</h2>
+        {view==="closing"&&<p className="muted">Open applications due within seven days.</p>}
+        {view==="new"&&<p className="muted">Listings first discovered in the last seven days.</p>}
+        {view==="for-you"&&<p className="muted">Ranked for your academic profile.</p>}
+      </div>}
+      <label className="demo"><input type="checkbox" checked={demo} onChange={e=>setDemo(e.target.checked)}/> Demo data</label>
+    </div>
+    {view!=="saved"&&<nav className="feed-nav" aria-label="Feed views">
+      {views.filter(([id])=>id!=="saved").map(([id,label])=><button key={id} type="button" aria-pressed={view===id} disabled={id==="for-you"&&!profile} onClick={()=>chooseView(id)}>{label}</button>)}
+    </nav>}
     <form className="toolbar" onSubmit={e=>{e.preventDefault();setQuery(search.trim());}}><input aria-label="Search opportunities" placeholder="Search opportunities, organisations, keywords…" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Filter by category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select><button type="submit">Search</button></form>
     <div className="result-line"><span aria-live="polite">{loading&&!items.length?"Loading…":items.length+" opportunities"+(more?" loaded":"")}{query?" for “"+query+"”":""}</span>{(query||category)&&<button type="button" className="text-button" onClick={()=>{setSearch("");setQuery("");setCategory("");}}>Clear filters</button>}</div>
-    <p className="muted">{demo?"Synthetic examples only. No real applications.":"Source-validated opportunities. Review original eligibility before applying."}</p>
-    {error&&<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(x=>x+1)}>Retry</button></p>}{!loading&&!items.length&&!error&&<div className="empty"><h2>{view==="saved"?"No saved opportunities":view==="new"?"No newly discovered opportunities":view==="closing"?"No approaching deadlines":"No matching opportunities"}</h2><p>{view==="saved"?"Use the save button on any listing.":view==="new"?"Older listings without a recorded discovery date are excluded.":"Try Explore all or adjust your filters."}</p></div>}
-    <div className="cards">{items.map(o=><article key={o.id}><div className="card-top"><p className="eyebrow">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>toggleSaved(o.id)}><svg width="17" height="17" viewBox="0 0 24 24" fill={saved.includes(o.id)?"currentColor":"none"} stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button></div><div className="org"><span aria-hidden="true">{o.organisation.slice(0,2).toUpperCase()}</span>{o.organisation}</div><h2>{o.title}</h2><p className="muted">{o.location_label||(o.country?countryName(o.country):"Location unspecified")}</p>{!all&&profile&&<p className="muted">{o.matched_criteria>0?`${o.matched_criteria} stated profile criteria match`:o.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{o.unknown_criteria>0?` · ${o.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{o.summary}</p><div className="meta"><span className={"status "+o.status}>{o.status==="unknown"?"Unconfirmed":o.status}</span><span>{o.funding||"Funding unspecified"}</span></div><div className="deadline"><span>APPLICATION DEADLINE</span><strong>{o.deadline?new Date(o.deadline).toLocaleString():o.deadline_label||o.deadline_date||"Not specified"}</strong></div><details><summary>Eligibility and details</summary><p>{o.eligibility||"Check eligibility at the official source."}</p><p className="muted">Source checked: {o.last_checked.slice(0,10)}{o.first_seen?" · Discovered "+o.first_seen.slice(0,10):""}</p></details><div className="card-actions">{!demo&&o.apply_url&&o.status==="open"&&<a href={o.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}{!demo&&<a href={o.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a>}</div></article>)}</div>
+    {demo&&<p className="muted">Demo listings are synthetic examples.</p>}
+    {error&&<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(x=>x+1)}>Retry</button></p>}{!loading&&!items.length&&!error&&<div className={view==="saved"?"empty saved-empty":"empty"}>
+      <h3>{view==="saved"&&!saved.length?"No saved opportunities yet":view==="new"?"No newly discovered opportunities":view==="closing"?"No approaching deadlines":"No matching opportunities"}</h3>
+      <p>{view==="saved"&&!saved.length?"Use the bookmark button on a listing to save it here.":view==="new"?"Older listings without a recorded discovery date are excluded.":view==="saved"?"Try changing your search or filters.":"Try Explore all or adjust your filters."}</p>
+      {view==="saved"&&!saved.length&&<button type="button" onClick={openDiscover}>Discover opportunities</button>}
+    </div>}
+    <div className="cards">{items.map(o=><article className="opportunity-card" key={o.id}>
+      <div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>toggleSaved(o.id)}>{saved.includes(o.id)?"Saved":"Save"}</button></div>
+      <h3><button className="card-open" aria-haspopup="dialog" onClick={()=>setDetail(o)}>{o.title}</button></h3>
+      <div className="org">{o.organisation}</div>
+      <p className="card-date">Deadline · {o.deadline?new Date(o.deadline).toLocaleDateString():o.deadline_label||o.deadline_date||"Not specified"}</p>
+    </article>)}</div>
+    <dialog ref={dialog} aria-labelledby="detail-title" onClose={()=>setDetail(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
+      {detail&&<div className="detail-content">
+        <button className="secondary close-detail" onClick={()=>dialog.current?.close()} autoFocus>Close</button>
+        <p className="category">{detail.category}</p><h2 id="detail-title">{detail.title}</h2>
+        <p>{detail.organisation}</p><p className="muted">{detail.location_label||(detail.country?countryName(detail.country):"Location unspecified")}</p>
+        {!all&&profile&&<p className="muted">{detail.matched_criteria>0?`${detail.matched_criteria} stated profile criteria match`:detail.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{detail.unknown_criteria>0?` · ${detail.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{detail.summary}</p><div className="meta"><span className={"status "+detail.status}>{detail.status==="unknown"?"Unconfirmed":detail.status}</span><span>{detail.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{detail.deadline?new Date(detail.deadline).toLocaleString():detail.deadline_label||detail.deadline_date||"Not specified"}</strong></div><section><h3>Eligibility</h3><p>{detail.eligibility||"Check eligibility at the official source."}</p><p className="muted">Source checked: {detail.last_checked.slice(0,10)}{detail.first_seen?" · Discovered "+detail.first_seen.slice(0,10):""}</p></section>{!demo&&<div className="card-actions">{detail.apply_url&&detail.status==="open"&&<a href={detail.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}<a href={detail.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a></div>}
+      </div>}
+    </dialog>
     {loading&&<p role="status">Loading opportunities…</p>}{more&&<button disabled={loading} onClick={loadMore}>Load more</button>}</section>}
-  <footer>Opportunity Radar · Public sources. Private preferences. Always verify before applying.</footer></main>;
+  <footer>Review eligibility at the official source before applying.</footer></main>;
 }
 
