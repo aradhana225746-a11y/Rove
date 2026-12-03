@@ -287,3 +287,20 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
 @media (max-width: 390px) {
   .checks { grid-template-columns: 1fr; }
 }
+
+.cards { align-items: stretch; }
+.opportunity-card { position: relative; padding: 20px; }
+.card-top { align-items: center; min-height: 36px; }
+.bookmark { z-index: 1; position: relative; font-size: 13px; }
+.card-open { padding: 0; min-height: 0; background: transparent; color: inherit; border: 0; text-align: left; font: inherit; }
+.card-open::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.opportunity-card:focus-within { outline: 2px solid var(--green); }
+.opportunity-card .card-date { margin: auto 0 0; padding-top: 16px; color: var(--muted); }
+.profile-form { max-width: none; }
+dialog { width: min(560px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 12px; max-height: 85dvh; color: var(--ink); }
+dialog::backdrop { background: #20291db0; }
+.detail-content { padding: clamp(20px, 4vw, 32px); overflow-wrap: anywhere; }
+.close-detail { float: right; margin-left: 12px; }
+.detail-content h2 { margin: 12px 0; }
+.detail-content h3 { font-size: 17px; }
+.detail-content .card-actions { margin-top: 16px; }
