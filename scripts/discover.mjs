@@ -1,3 +1,4 @@
+import {ingestAlerts} from "../lib/alerts.mjs";
 import {initDiscovery,enqueue,nextCandidates,deferCandidate,finishCandidate,runSearches,claimExtraction,recordExtraction} from "../lib/discovery.mjs";
 import {extractAntigravity,pageInput} from "../lib/antigravity.mjs";
 import {boards,fetchBoard,syncBoard} from "../lib/boards.mjs";
@@ -15,8 +16,8 @@ try{
  const provider=process.env.RADAR_EXTRACTION_PROVIDER||"api";
  const hasLLM=provider==="antigravity"||Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
  try{for(const raw of JSON.parse(readFileSync("data/alert-links.json","utf8")).slice(0,300))enqueue(db,raw,"alert-import",now);}catch(e){if(e.code!=="ENOENT"){report.errors++;console.warn("Invalid alert link import");}}
- for(const url of (process.env.RADAR_ALERT_FEEDS||"").split(",").map(s=>s.trim()).filter(Boolean).slice(0,25)){
- try{const u=new URL(url);if(u.hostname!=="www.google.com"||!u.pathname.startsWith("/alerts/feeds/"))throw Error("Invalid Google Alerts feed");const p=await readPage(u.href,["www.google.com"]);for(const link of feedLinks(p.html))enqueue(db,link,"alert-feed",now);report.feeds++;}catch{report.errors++;console.warn("Alert feed unavailable");}}
+ const alertReport=await ingestAlerts(db,process.env.RADAR_ALERT_FEEDS,now);
+ report.feeds=alertReport.feeds;report.alertLinks=alertReport.links;report.alertQueued=alertReport.queued;report.alertErrors=alertReport.errors;report.errors+=alertReport.errors;
  if(process.env.OLOSTEP_API_KEY&&process.argv.includes("--search")){
  const result=await runSearches(db,q=>searchOlostep(q,process.env.OLOSTEP_API_KEY),now);
  report.searches=result.success;report.searchAttempts=result.attempted;report.errors+=result.errors;
