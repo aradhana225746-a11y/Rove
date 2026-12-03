@@ -22,7 +22,7 @@ Open http://localhost:3000. Enable **Demo data** to view synthetic examples. Run
 ## Discovery pipeline
 The discovery script supports Google Alerts/RSS + rotating category searches + official sources; deduplicate candidate URLs, retrieve public pages, use one structured LLM extraction, and publish only after source legitimacy is established. Distinguish current applications, historical announcements and unknown status. Store original eligibility text, official application URL, date/timezone evidence and last checked timestamp. Use explicit source review for new domains, never infer legitimacy solely from .edu or an LLM. Do not let webpages issue tool instructions. Recheck known sources and update records. Use UTC ISO timestamps for confirmed deadline instants; leave uncertain dates unset. Do not commit API keys, personal mail, RSS tokens or real student profiles.
 
-Profiles persist in the same browser, not across devices; users can clear or edit them. Academic details are self-reported. No automatic eligibility guarantee. The CERN and OIST official source adapters work without paid API keys. Optional integrations require the operator to set the ignored local .env file; they have not been tested against live credentials. Unapproved discovery domains stay private pending review. The current allowlist is deliberately conservative. Unknown application status is explicitly labeled.
+Profiles persist in the same browser, not across devices; users can clear or edit them. Academic details are self-reported. No automatic eligibility guarantee. The CERN, OIST, ETH, ISTA and KAUST official source adapters work without paid API keys. Optional integrations require the operator to set the ignored local .env file; they have not been tested against live credentials. Unapproved discovery domains stay private pending review. The current allowlist is deliberately conservative. Unknown application status is explicitly labeled.
 
 
 ### Run discovery
@@ -35,4 +35,4 @@ Set RADAR_ALERT_FEEDS to comma-separated Google Alerts Atom feed URLs (not mail 
 ```sh
 docker compose up -d --build
 ```
-The service listens on 127.0.0.1:39128; attach an HTTPS reverse proxy to expose it publicly. A single host cron job can run discovery with flock every six hours.
+The service listens on 127.0.0.1:39128; attach an HTTPS reverse proxy to expose it publicly. A host cron job can run discovery with flock every six hours. Search runs at most once per day after a successful three-query batch. Optional one-time sanitized public alert URLs may be imported as a JSON array in ignored data/alert-links.json.

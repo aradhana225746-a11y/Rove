@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {openDb} from "../lib/db.mjs";
 import {sources,trusted,canonical,feedLinks,readPage,parseKnown,saveOpportunity,queries,searchOlostep,extractAI,contentHash} from "../lib/ingest.mjs";
 import {validSource} from "../lib/source.mjs";
@@ -5,13 +6,14 @@ const db=openDb(),now=new Date().toISOString();
 const report={checked:0,saved:0,unchanged:0,unapproved:0,errors:0,searches:0,feeds:0};
 try{
  const seed=db.prepare("INSERT OR IGNORE INTO sources(host,organisation) VALUES(?,?)");for(const [host,org] of Object.entries(trusted))seed.run(host,org);
- db.exec("CREATE TABLE IF NOT EXISTS pending_sources(host TEXT PRIMARY KEY, first_seen TEXT NOT NULL, last_seen TEXT NOT NULL)");
+ db.exec("CREATE TABLE IF NOT EXISTS pending_sources(host TEXT PRIMARY KEY, first_seen TEXT NOT NULL, last_seen TEXT NOT NULL); CREATE TABLE IF NOT EXISTS search_runs(day TEXT PRIMARY KEY)");
  const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
  const candidates=new Map(sources.map(s=>[s.url,s]));
+ try{for(const raw of JSON.parse(readFileSync("data/alert-links.json","utf8")).slice(0,300)){const url=canonical(raw);if(url&&!candidates.has(url))candidates.set(url,{url});}}catch(e){if(e.code!=="ENOENT"){report.errors++;console.warn("Invalid alert link import");}}
  for(const url of (process.env.RADAR_ALERT_FEEDS||"").split(",").map(s=>s.trim()).filter(Boolean).slice(0,25)){
  try{const u=new URL(url);if(u.hostname!=="www.google.com"||!u.pathname.startsWith("/alerts/feeds/"))throw Error("Invalid Google Alerts feed");const p=await readPage(u.href,["www.google.com"]);for(const link of feedLinks(p.html))if(!candidates.has(link))candidates.set(link,{url:link});report.feeds++;}catch{report.errors++;console.warn("Alert feed unavailable");}}
- if(process.env.OLOSTEP_API_KEY&&process.argv.includes("--search")){
- const start=(Math.floor(Date.now()/86400000)*3)%queries.length;for(let i=0;i<3;i++){const q=queries[(start+i)%queries.length];try{for(const url of await searchOlostep(q.query,process.env.OLOSTEP_API_KEY))if(!candidates.has(url))candidates.set(url,{url});report.searches++;}catch(e){report.errors++;console.warn("Discovery search failed:",e.message);}}}
+ if(process.env.OLOSTEP_API_KEY&&process.argv.includes("--search")&&!db.prepare("SELECT day FROM search_runs WHERE day=?").get(now.slice(0,10))){
+ const start=(Math.floor(Date.now()/86400000)*3)%queries.length;for(let i=0;i<3;i++){const q=queries[(start+i)%queries.length];try{for(const url of await searchOlostep(q.query,process.env.OLOSTEP_API_KEY))if(!candidates.has(url))candidates.set(url,{url});report.searches++;}catch(e){report.errors++;console.warn("Discovery search failed:",e.message);}}if(report.searches===3)db.prepare("INSERT OR IGNORE INTO search_runs(day) VALUES(?)").run(now.slice(0,10));}
  // Retain known approved pages from prior runs so changes are revisited.
  for(const r of db.prepare("SELECT DISTINCT source_url FROM opportunities WHERE demo=0 AND status!='closed' LIMIT 50").all())if(!candidates.has(r.source_url))candidates.set(r.source_url,{url:r.source_url});
  for(const s of [...candidates.values()].slice(0,60)){
