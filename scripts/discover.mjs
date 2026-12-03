@@ -1,7 +1,7 @@
 import {ingestCorners} from "../lib/corners.mjs";
 import {ingestAlerts} from "../lib/alerts.mjs";
 import {initDiscovery,enqueue,nextCandidates,deferCandidate,finishCandidate,runSearches,claimExtraction,recordExtraction} from "../lib/discovery.mjs";
-import {extractAntigravity,pageInput} from "../lib/antigravity.mjs";
+import {pageInput} from "../lib/antigravity.mjs";
 import {boards,fetchBoard,syncBoard} from "../lib/boards.mjs";
 import {readFileSync} from "node:fs";
 import {openDb} from "../lib/db.mjs";
@@ -15,13 +15,15 @@ try{
  const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
  const candidates=new Map(sources.map(s=>[s.url,s]));
  const provider=process.env.RADAR_EXTRACTION_PROVIDER||"api";
- const hasLLM=provider==="antigravity"||Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
+ const hasLLM=provider==="api"&&Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
+ report.extractionEnabled=hasLLM;
+ if(provider!=="api")console.warn("Unsupported scheduled extraction provider; use a supported model API.");
  try{for(const raw of JSON.parse(readFileSync("data/alert-links.json","utf8")).slice(0,300))enqueue(db,raw,"alert-import",now);}catch(e){if(e.code!=="ENOENT"){report.errors++;console.warn("Invalid alert link import");}}
  const alertReport=await ingestAlerts(db,process.env.RADAR_ALERT_FEEDS,now);
  report.feeds=alertReport.feeds;report.alertLinks=alertReport.links;report.alertQueued=alertReport.queued;report.alertErrors=alertReport.errors;report.errors+=alertReport.errors;
  if(process.env.OLOSTEP_API_KEY&&process.argv.includes("--search")){
  const result=await runSearches(db,q=>searchOlostep(q,process.env.OLOSTEP_API_KEY),now);
- report.searches=result.success;report.searchAttempts=result.attempted;report.errors+=result.errors;
+ report.searches=result.success;report.searchAttempts=result.attempted;report.searchFailures=result.failures;report.errors+=result.errors;
  }
  const corners=await ingestCorners(db,now);
  report.cornersArticles=corners.articles;report.cornersLinks=corners.links;report.cornersQueued=corners.queued;report.errors+=corners.errors;
@@ -34,14 +36,13 @@ try{
  try{
  const page=await readPage(url,hosts);report.checked++;
  const kind=s.kind||sources.find(x=>canonical(x.url)===url)?.kind;
- const digest=contentHash(kind?"parser-v4:"+page.html:"agy-v1:"+JSON.stringify(pageInput(page)));
+ const digest=contentHash(kind?"parser-v4:"+page.html:"api-v2:"+JSON.stringify(pageInput(page)));
  const known=db.prepare("SELECT content_hash,result FROM processed_urls WHERE url=?").get(url);
  if(known?.content_hash===digest&&known.result==="processed"){report.unchanged++;db.prepare("UPDATE opportunities SET last_checked=? WHERE source_url=? AND demo=0").run(now,page.url);finishCandidate(db,url);continue;}
  let records=kind?parseKnown({...s,kind},page,now):[];
  if(!kind){
  if(!hasLLM||!claimExtraction(db,url,now,10))continue;
- if(provider==="antigravity"){const extraction=await extractAntigravity(page,{now});records=extraction.records;recordExtraction(db,url,now,extraction.usage);report.extractionTokens+=extraction.usage.total_tokens||0;}
- else {records=await extractAI(page,{url:process.env.LLM_BASE_URL,key:process.env.LLM_API_KEY,model:process.env.LLM_MODEL});recordExtraction(db,url,now);}
+ records=await extractAI(page,{url:process.env.LLM_BASE_URL,key:process.env.LLM_API_KEY,model:process.env.LLM_MODEL,now});recordExtraction(db,url,now);
  report.extractions++;
  }
  if(!records.length&&kind){report.errors++;console.warn("Known page parser found no records:",new URL(url).hostname);continue;}
