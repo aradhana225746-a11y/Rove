@@ -1,12 +1,14 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap");
+
 :root {
   color-scheme: light;
-  --background: #fafaf8;
-  --paper: #fff;
-  --ink: #232820;
-  --muted: #555b51;
-  --green: #4c613e;
-  --line: #d7dad2;
-  --sage-wash: #eff3e9;
+  --background: #f9f8f4;
+  --paper: #fefdfa;
+  --ink: #272c25;
+  --muted: #5c685e;
+  --green: #273f30;
+  --line: #d4d6cd;
+  --panel: #ecebe2;
 }
 
 * { box-sizing: border-box; }
@@ -15,7 +17,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--ink);
-  font: 16px/1.5 Calibre, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  font: 16px/1.5 "DM Sans", sans-serif;
 }
 
 main {
@@ -34,7 +36,7 @@ button {
   min-height: 42px;
   padding: 8px 15px;
   border: 1px solid var(--green);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--green);
   color: white;
   cursor: pointer;
@@ -50,7 +52,7 @@ button.secondary {
 button:disabled { opacity: .48; cursor: default; }
 
 :where(button, a, input, select, summary):focus-visible {
-  outline: 2px solid #56734c;
+  outline: 2px solid #bd6447;
   outline-offset: 3px;
 }
 
@@ -76,7 +78,7 @@ button:disabled { opacity: .48; cursor: default; }
 .primary-nav button[aria-current="page"],
 .feed-nav button[aria-pressed="true"] {
   color: var(--ink);
-  border-bottom-color: #80956e;
+  border-bottom-color: #b95940;
 }
 
 .primary-nav button:hover:not(:disabled), .feed-nav button:hover:not(:disabled) {
@@ -87,9 +89,10 @@ button:disabled { opacity: .48; cursor: default; }
   display: flex;
   align-items: center;
   min-height: clamp(220px, 26vw, 330px);
-  margin: 0 -18px 30px;
+  margin: 20px 0 34px;
   padding: 38px clamp(28px, 6vw, 84px);
-  background: url("/sage-landscape.webp") center / 100% 100% no-repeat;
+  background: var(--panel);
+  border-block: 1px solid var(--line);
 }
 
 .hero-copy { max-width: 56%; }
@@ -103,7 +106,7 @@ button:disabled { opacity: .48; cursor: default; }
 .empty {
   padding: clamp(18px, 3vw, 32px);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--paper);
 }
 
@@ -114,9 +117,8 @@ button:disabled { opacity: .48; cursor: default; }
   margin: 0 0 24px;
   padding: 24px clamp(20px, 4vw, 46px);
   border: 1px solid #dde5d6;
-  border-radius: 8px;
-  background: linear-gradient(90deg, var(--sage-wash) 43%, transparent 82%),
-    var(--sage-wash) url("/sage-landscape.webp") right center / auto 100% no-repeat;
+  border-radius: 0;
+  background: var(--panel);
 }
 .page-intro h1 {
   margin: 0;
@@ -129,7 +131,7 @@ button:disabled { opacity: .48; cursor: default; }
   max-width: 860px;
   padding: clamp(18px, 3vw, 32px);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--paper);
 }
 .profile-section {
@@ -143,7 +145,7 @@ button:disabled { opacity: .48; cursor: default; }
 .profile-section .muted { margin: 0 0 12px; }
 .profile-form .actions { padding-top: 20px; border-top: 1px solid var(--line); }
 .saved-controls { justify-content: flex-end; }
-.saved-empty { background: var(--sage-wash); }
+.saved-empty { background: var(--panel); }
 .saved-empty button { margin-top: 8px; }
 
 .fields, .checks {
@@ -160,7 +162,7 @@ input:not([type="checkbox"]), select {
   margin-top: 5px;
   padding: 9px 11px;
   border: 1px solid #bfc5b8;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--paper);
   color: var(--ink);
 }
@@ -217,7 +219,7 @@ legend { font-weight: 600; }
   min-width: 0;
   padding: 19px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--paper);
   overflow-wrap: anywhere;
 }
@@ -264,15 +266,8 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
 
 @media (max-width: 640px) {
   .site-header { min-height: 58px; }
-  .hero {
-    align-items: flex-start;
-    min-height: 272px;
-    margin-inline: -8px;
-    padding: 18px 19px 148px;
-    background-position: right bottom;
-    background-size: auto 55%;
-  }
-  .page-intro { min-height: 148px; background: var(--sage-wash); }
+  .hero { min-height: 190px; padding: 26px 20px; }
+  .page-intro { min-height: 148px; background: var(--panel); }
   .hero-copy { max-width: 100%; }
   .hero h1 { font-size: clamp(29px, 7vw, 38px); }
   .hero p { max-width: 34ch; }
@@ -293,14 +288,37 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
 .card-top { align-items: center; min-height: 36px; }
 .bookmark { z-index: 1; position: relative; font-size: 13px; }
 .card-open { padding: 0; min-height: 0; background: transparent; color: inherit; border: 0; text-align: left; font: inherit; }
-.card-open::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.card-open::after { content: ""; position: absolute; inset: 0; border-radius: 0; }
 .opportunity-card:focus-within { outline: 2px solid var(--green); }
 .opportunity-card .card-date { margin: auto 0 0; padding-top: 16px; color: var(--muted); }
 .profile-form { max-width: none; }
-dialog { width: min(560px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 12px; max-height: 85dvh; color: var(--ink); }
+dialog { width: min(560px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 0; max-height: 85dvh; color: var(--ink); }
 dialog::backdrop { background: #20291db0; }
 .detail-content { padding: clamp(20px, 4vw, 32px); overflow-wrap: anywhere; }
 .close-detail { float: right; margin-left: 12px; }
 .detail-content h2 { margin: 12px 0; }
 .detail-content h3 { font-size: 17px; }
 .detail-content .card-actions { margin-top: 16px; }
+
+.site-header { border-bottom: 1px solid var(--line); }
+.hero h1, .page-intro h1, .feed-title h2, .detail-content h2, .empty h3 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+.hero h1 { font-size: clamp(42px, 6vw, 82px); line-height: 1; }
+.hero-copy { max-width: 780px; }
+.hero-copy p { max-width: 52ch; color: var(--muted); }
+.hero h1 em { color: #626f58; font-weight: inherit; }
+.page-intro h1, .feed-title h2 { font-size: clamp(34px, 4vw, 52px); }
+.category, .card-date, .result-line, .detail-content .deadline, .profile-section legend {
+  font-family: "IBM Plex Mono", monospace;
+}
+.category { font-size: 11px; letter-spacing: .035em; color: #924d37; }
+.opportunity-card h3 { font: 400 23px/1.1 "Instrument Serif", Georgia, serif; margin: 12px 0 5px; }
+.opportunity-card .card-date { border-top: 1px solid var(--line); padding-top: 10px; font-size: 11px; }
+.opportunity-card .org { padding-bottom: 20px; }
+.profile-section legend { font-size: 14px; }
+.detail-content h2 { font-size: 36px; }
+.toolbar button[type="submit"] { background: #a44934; border-color: #a44934; }
+dialog { background: var(--paper); }

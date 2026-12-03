@@ -57,7 +57,7 @@ export default function Home(){
     </header>
     {!edit&&view!=="saved"&&<div className="hero">
       <div className="hero-copy">
-        <h1>Find your next opportunity</h1>
+        <h1>Find your next <em>opportunity</em></h1>
         <p>Explore scholarships, internships and programs{profile?" matched to your profile":" from official sources"}.</p>
       </div>
     </div>}
