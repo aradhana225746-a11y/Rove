@@ -6,6 +6,7 @@
   --muted: #555b51;
   --green: #4c613e;
   --line: #d7dad2;
+  --sage-wash: #eff3e9;
 }
 
 * { box-sizing: border-box; }
@@ -99,12 +100,51 @@ button:disabled { opacity: .48; cursor: default; }
 }
 .hero p { font-size: clamp(15px, 1.5vw, 19px); line-height: 1.35; }
 
-.profile-form, .empty {
+.empty {
   padding: clamp(18px, 3vw, 32px);
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper);
 }
+
+.page-intro {
+  display: grid;
+  align-content: center;
+  min-height: 168px;
+  margin: 0 0 24px;
+  padding: 24px clamp(20px, 4vw, 46px);
+  border: 1px solid #dde5d6;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--sage-wash) 43%, transparent 82%),
+    var(--sage-wash) url("/sage-landscape.webp") right center / auto 100% no-repeat;
+}
+.page-intro h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -.04em;
+}
+.page-intro p { max-width: 46ch; color: var(--muted); }
+
+.profile-form {
+  max-width: 860px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.profile-section {
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.profile-section legend { padding: 0 12px 0 0; font-size: 17px; }
+.profile-section .muted { margin: 0 0 12px; }
+.profile-form .actions { padding-top: 20px; border-top: 1px solid var(--line); }
+.saved-controls { justify-content: flex-end; }
+.saved-empty { background: var(--sage-wash); }
+.saved-empty button { margin-top: 8px; }
 
 .fields, .checks {
   display: grid;
@@ -112,7 +152,6 @@ button:disabled { opacity: .48; cursor: default; }
   gap: 16px;
 }
 
-.fields { margin: 24px 0; }
 label { font-weight: 600; font-size: 14px; }
 input:not([type="checkbox"]), select {
   display: block;
@@ -128,7 +167,6 @@ input:not([type="checkbox"]), select {
 
 input[type="checkbox"] { accent-color: var(--green); width: 16px; height: 16px; flex: none; }
 .checks label, .demo { display: flex; align-items: center; gap: 6px; }
-fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 12px 0 24px; padding: 16px; }
 legend { font-weight: 600; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
@@ -174,7 +212,6 @@ legend { font-weight: 600; }
 }
 
 .opportunity-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -185,34 +222,6 @@ legend { font-weight: 600; }
   overflow-wrap: anywhere;
 }
 
-.opportunity-card::before, .opportunity-card::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border-radius: 48% 54% 43% 61%;
-  background:
-    radial-gradient(ellipse at 42% 39%, #a1b98a70, transparent 71%),
-    radial-gradient(ellipse at 66% 58%, #ccd9b8b5, transparent 71%);
-}
-
-.opportunity-card::before {
-  width: 65px;
-  height: 8px;
-  top: -4px;
-  left: 12px;
-  transform: rotate(-1deg);
-}
-
-.opportunity-card::after {
-  width: 39px;
-  height: 6px;
-  right: 12px;
-  bottom: -4px;
-  transform: rotate(2deg);
-}
-
-.opportunity-card:nth-child(3n + 2)::before { left: auto; right: 17px; width: 45px; }
-.opportunity-card:nth-child(3n + 3)::before { left: 41%; width: 51px; }
 .opportunity-card:hover { border-color: #aab59f; }
 
 .card-top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
@@ -263,6 +272,7 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
     background-position: right bottom;
     background-size: auto 55%;
   }
+  .page-intro { min-height: 148px; background: var(--sage-wash); }
   .hero-copy { max-width: 100%; }
   .hero h1 { font-size: clamp(29px, 7vw, 38px); }
   .hero p { max-width: 34ch; }

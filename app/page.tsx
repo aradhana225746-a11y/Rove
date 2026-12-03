@@ -59,19 +59,54 @@ export default function Home(){
       </div>
     </div>}
   {storageError&&<p role="alert">{storageError}</p>}
-  {edit?<form className="profile-form" onSubmit={save}><h1>Your academic profile</h1><p>Saved on this browser until you change it. Your academic preferences are sent to the server only to filter results; no account needed.</p><div className="fields">
-    {countrySelect("Nationality","nationality")}{countrySelect("Country of residence","residence")}
-    {select("Academic level","level",levels)}{select("Year of study","year",["1","2","3","4","5+"])}{select("Discipline","field",disciplines)}
-    <label>Expected graduation year<input inputMode="numeric" maxLength={4} value={draft.graduation} onChange={e=>change("graduation",e.target.value)} placeholder="2028"/></label>
-    {select("Funding preference","funding",fundingOptions)}{select("Preferred location","location",["Anywhere","Domestic","International","Remote"])}
-    </div><fieldset><legend>Opportunity interests (none = all)</legend><div className="checks">{categories.map(c=><label key={c}><input type="checkbox" checked={draft.interests.includes(c)} onChange={e=>change("interests",e.target.checked?[...draft.interests,c]:draft.interests.filter(x=>x!==c))}/>{c}</label>)}</div></fieldset><div className="actions"><button type="submit">Save profile</button><button className="secondary" type="button" onClick={()=>{setEdit(false);chooseView("explore");}}>Explore without profile</button></div></form>:<section aria-labelledby="feed-heading">
-    <div className="feed-title">
-      <div>
-        {view==="saved"?<h1 id="feed-heading">Saved opportunities</h1>:<h2 id="feed-heading">Explore opportunities</h2>}
+  {edit?<section aria-labelledby="profile-heading">
+    <div className="page-intro">
+      <h1 id="profile-heading">Your academic profile</h1>
+      <p>Use your academic details and interests to find relevant opportunities. Your profile is saved in this browser.</p>
+    </div>
+    <form className="profile-form" onSubmit={save}>
+      <fieldset className="profile-section">
+        <legend>Academic details</legend>
+        <div className="fields">
+          {select("Academic level","level",levels)}
+          {select("Year of study","year",["1","2","3","4","5+"])}
+          {select("Discipline","field",disciplines)}
+          <label>Expected graduation year<input inputMode="numeric" maxLength={4} value={draft.graduation} onChange={e=>change("graduation",e.target.value)} placeholder="2028"/></label>
+          {countrySelect("Nationality","nationality")}
+          {countrySelect("Country of residence","residence")}
+        </div>
+      </fieldset>
+      <fieldset className="profile-section">
+        <legend>Opportunity preferences</legend>
+        <div className="fields">
+          {select("Funding preference","funding",fundingOptions)}
+          {select("Preferred location","location",["Anywhere","Domestic","International","Remote"])}
+        </div>
+      </fieldset>
+      <fieldset className="profile-section">
+        <legend>Interests</legend>
+        <p className="muted">Leave all unchecked to include every category.</p>
+        <div className="checks">
+          {categories.map(c=><label key={c}><input type="checkbox" checked={draft.interests.includes(c)} onChange={e=>change("interests",e.target.checked?[...draft.interests,c]:draft.interests.filter(x=>x!==c))}/>{c}</label>)}
+        </div>
+      </fieldset>
+      <div className="actions">
+        <button type="submit">Save profile</button>
+        <button className="secondary" type="button" onClick={()=>{setEdit(false);chooseView("explore");}}>Explore without profile</button>
+      </div>
+    </form>
+  </section>:<section aria-labelledby="feed-heading">
+    {view==="saved"&&<div className="page-intro">
+      <h1 id="feed-heading">Saved opportunities</h1>
+      <p>Revisit listings you’ve bookmarked and check their application deadlines.</p>
+    </div>}
+    <div className={view==="saved"?"feed-title saved-controls":"feed-title"}>
+      {view!=="saved"&&<div>
+        <h2 id="feed-heading">Explore opportunities</h2>
         {view==="closing"&&<p className="muted">Open applications due within seven days.</p>}
         {view==="new"&&<p className="muted">Listings first discovered in the last seven days.</p>}
         {view==="for-you"&&<p className="muted">Ranked for your academic profile.</p>}
-      </div>
+      </div>}
       <label className="demo"><input type="checkbox" checked={demo} onChange={e=>setDemo(e.target.checked)}/> Demo data</label>
     </div>
     {view!=="saved"&&<nav className="feed-nav" aria-label="Feed views">
@@ -80,7 +115,11 @@ export default function Home(){
     <form className="toolbar" onSubmit={e=>{e.preventDefault();setQuery(search.trim());}}><input aria-label="Search opportunities" placeholder="Search opportunities, organisations, keywords…" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Filter by category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select><button type="submit">Search</button></form>
     <div className="result-line"><span aria-live="polite">{loading&&!items.length?"Loading…":items.length+" opportunities"+(more?" loaded":"")}{query?" for “"+query+"”":""}</span>{(query||category)&&<button type="button" className="text-button" onClick={()=>{setSearch("");setQuery("");setCategory("");}}>Clear filters</button>}</div>
     {demo&&<p className="muted">Demo listings are synthetic examples.</p>}
-    {error&&<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(x=>x+1)}>Retry</button></p>}{!loading&&!items.length&&!error&&<div className="empty"><h3>{view==="saved"?"No saved opportunities":view==="new"?"No newly discovered opportunities":view==="closing"?"No approaching deadlines":"No matching opportunities"}</h3><p>{view==="saved"?"Use the save button on any listing.":view==="new"?"Older listings without a recorded discovery date are excluded.":"Try Explore all or adjust your filters."}</p></div>}
+    {error&&<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(x=>x+1)}>Retry</button></p>}{!loading&&!items.length&&!error&&<div className={view==="saved"?"empty saved-empty":"empty"}>
+      <h3>{view==="saved"&&!saved.length?"No saved opportunities yet":view==="new"?"No newly discovered opportunities":view==="closing"?"No approaching deadlines":"No matching opportunities"}</h3>
+      <p>{view==="saved"&&!saved.length?"Use the bookmark button on a listing to save it here.":view==="new"?"Older listings without a recorded discovery date are excluded.":view==="saved"?"Try changing your search or filters.":"Try Explore all or adjust your filters."}</p>
+      {view==="saved"&&!saved.length&&<button type="button" onClick={openDiscover}>Discover opportunities</button>}
+    </div>}
     <div className="cards">{items.map(o=><article className="opportunity-card" key={o.id}><div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>toggleSaved(o.id)}><svg width="17" height="17" viewBox="0 0 24 24" fill={saved.includes(o.id)?"currentColor":"none"} stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button></div><h3>{o.title}</h3><div className="org">{o.organisation}</div><p className="muted">{o.location_label||(o.country?countryName(o.country):"Location unspecified")}</p>{!all&&profile&&<p className="muted">{o.matched_criteria>0?`${o.matched_criteria} stated profile criteria match`:o.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{o.unknown_criteria>0?` · ${o.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{o.summary}</p><div className="meta"><span className={"status "+o.status}>{o.status==="unknown"?"Unconfirmed":o.status}</span><span>{o.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{o.deadline?new Date(o.deadline).toLocaleString():o.deadline_label||o.deadline_date||"Not specified"}</strong></div><details><summary>Eligibility and details</summary><p>{o.eligibility||"Check eligibility at the official source."}</p><p className="muted">Source checked: {o.last_checked.slice(0,10)}{o.first_seen?" · Discovered "+o.first_seen.slice(0,10):""}</p></details>{!demo&&<div className="card-actions">{o.apply_url&&o.status==="open"&&<a href={o.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}<a href={o.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a></div>}</article>)}</div>
     {loading&&<p role="status">Loading opportunities…</p>}{more&&<button disabled={loading} onClick={loadMore}>Load more</button>}</section>}
   <footer>Review eligibility at the official source before applying.</footer></main>;
