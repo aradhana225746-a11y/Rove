@@ -315,7 +315,7 @@ dialog::backdrop { background: #20291db0; }
 }
 .category { font-size: 14px; font-weight: 500; letter-spacing: .035em; color: var(--accent-pink); }
 .opportunity-card h3 { font: 400 23px/1.1 "Instrument Serif", Georgia, serif; margin: 12px 0 5px; }
-.opportunity-card p.card-date { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.opportunity-card p.card-date { border-top: 1px dashed var(--line); padding-top: 10px; font-size: 14px; }
 .opportunity-card .org { padding-bottom: 20px; }
 .profile-section legend { font-size: 14px; }
 .detail-content h2 { font-size: 36px; }
@@ -454,7 +454,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
 .opportunity-card .category, .opportunity-card .org, .opportunity-card .card-date, .opportunity-card .card-announcement { color: #262326; }
 .opportunity-card .org { font-size: 14px; line-height: 1.5; }
 .opportunity-card p:not(.category):not(.card-date):not(.card-announcement) { font-size: 16px; line-height: 1.6; }
-.opportunity-card .card-date { border-top: 1px solid #7d777c; }
+.opportunity-card .card-date { border-top: 1px dashed #7d777c; }
 .bookmark { color: #111; }
 .bookmark:hover, .bookmark[aria-pressed="true"] { background: #111; color: #fff; }
 .card-open { color: inherit; }

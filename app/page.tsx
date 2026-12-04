@@ -144,7 +144,7 @@ export default function Home(){
       <div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(stageFor(o.id)&&stageFor(o.id)!=="Saved"?"Manage application ":saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>stageFor(o.id)&&stageFor(o.id)!=="Saved"?setDetail(o):toggleSaved(o.id)}>{stageFor(o.id)||"Save"}</button></div>
       <h3><button className="card-open" aria-haspopup="dialog" onClick={()=>setDetail(o)}>{o.title}</button></h3>
       <div className="org">{o.organisation}</div>
-      <p className="card-date">Deadline · {formatDeadline(o)}</p>
+      <p className="card-date">Deadline | {formatDeadline(o)}</p>
       {countdown(o)}
       <p className="card-announcement">Announced · {formatDate(o.announced_date)||"Not confirmed"}</p>
     </article>)}</div>
