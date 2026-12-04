@@ -573,8 +573,6 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
 }
 .detail-content .criterion-state.conflict { color: var(--ink); font-weight: 700; }
 .profile-form :focus-visible, dialog :focus-visible { outline-color: var(--ink); }
-.cta-arrow { display: inline-block; transition: transform .18s ease; }
-a:is(:hover, :focus-visible) .cta-arrow { transform: translate(2px, -2px); }
 .opportunity-card:focus-within { outline: none; }
 .card-open:focus-visible::after {
   outline: 2px solid var(--ink);
@@ -591,8 +589,7 @@ a:is(:hover, :focus-visible) .cta-arrow { transform: translate(2px, -2px); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .marquee-track { animation: none; transform: none; }
-  .opportunity-card, .cta-arrow { transition: none; }
+  .opportunity-card { transition: none; }
   .opportunity-card:hover { translate: none; }
-  a:is(:hover, :focus-visible) .cta-arrow { transform: none; }
 }
 
