@@ -285,7 +285,7 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
 .cards { align-items: stretch; }
 .opportunity-card { position: relative; padding: 20px; }
 .card-top { align-items: center; min-height: 36px; }
-.bookmark { z-index: 1; position: relative; font-size: 13px; }
+.bookmark { z-index: 1; position: relative; font-size: 16px; min-height: 44px; min-width: 44px; }
 .card-open { padding: 0; min-height: 0; background: transparent; color: inherit; border: 0; text-align: left; font: inherit; }
 .card-open::after { content: ""; position: absolute; inset: 0; border-radius: 0; }
 .opportunity-card:focus-within { outline: 2px solid var(--accent-pink); }
@@ -313,20 +313,20 @@ dialog::backdrop { background: #20291db0; }
 .category, .card-date, .result-line, .detail-content .deadline, .profile-section legend {
   font-family: "IBM Plex Mono", monospace;
 }
-.category { font-size: 11px; letter-spacing: .035em; color: var(--accent-pink); }
+.category { font-size: 14px; font-weight: 500; letter-spacing: .035em; color: var(--accent-pink); }
 .opportunity-card h3 { font: 400 23px/1.1 "Instrument Serif", Georgia, serif; margin: 12px 0 5px; }
-.opportunity-card .card-date { border-top: 1px solid var(--line); padding-top: 10px; font-size: 11px; }
+.opportunity-card p.card-date { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
 .opportunity-card .org { padding-bottom: 20px; }
 .profile-section legend { font-size: 14px; }
 .detail-content h2 { font-size: 36px; }
 .toolbar button[type="submit"] { background: var(--accent-pink); border-color: var(--accent-pink); }
 dialog { background: var(--paper); }
 
-.opportunity-card .card-announcement { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.opportunity-card p.card-announcement { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 
 /* Application tools retain the lightweight editorial layout. */
 .countdown { display:inline-block; color:var(--accent-pink); font-size:12px; line-height:1.4; }
-.opportunity-card .countdown { margin-top:5px; }
+.opportunity-card .countdown { margin-top:6px; font-size:13px; line-height:1.5; }
 .countdown.urgent { color:var(--accent-pink); font-weight:600; }
 .tracker-filters { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
 .tracker-filters button { font-size:12px; min-height:34px; }
@@ -352,6 +352,8 @@ dialog { background: var(--paper); }
   --line: #777477;
   --panel: #eae9e9;
   --purple: #a13af2;
+  --card-surface: #E5E5E5;
+  --featured-rose: #F2B8D0;
 }
 body { color: #f2f0f2; }
 main { max-width: 1390px; padding-inline: clamp(18px, 4vw, 56px); }
@@ -438,17 +440,20 @@ h1, h2, h3 { letter-spacing: -.035em; }
 .opportunity-card {
   min-height: 230px;
   padding: 23px;
+  background: var(--card-surface);
   clip-path: polygon(0 0, 100% 0, 100% 88%, 92% 100%, 0 100%);
   transition: background-color .15s, transform .15s;
 }
-.opportunity-card:nth-child(4n + 1) { background: var(--accent-pink); }
-.opportunity-card:hover { background: var(--accent-pink); border-color: #111; transform: translateY(-3px); box-shadow: none; }
+.opportunity-card:nth-child(8n + 1) { background: var(--featured-rose); }
+.opportunity-card:hover { border-color: #111; transform: translateY(-3px); box-shadow: none; }
 .opportunity-card h3 {
   margin: 11px 0;
-  font: 400 clamp(20px, 2vw, 25px)/1.05 "Archivo Black", "DM Sans", sans-serif;
+  font: 400 20px/1.25 "Archivo Black", "DM Sans", sans-serif;
   letter-spacing: -.04em;
 }
 .opportunity-card .category, .opportunity-card .org, .opportunity-card .card-date, .opportunity-card .card-announcement { color: #262326; }
+.opportunity-card .org { font-size: 14px; line-height: 1.5; }
+.opportunity-card p:not(.category):not(.card-date):not(.card-announcement) { font-size: 16px; line-height: 1.6; }
 .opportunity-card .card-date { border-top: 1px solid #7d777c; }
 .bookmark { color: #111; }
 .bookmark:hover, .bookmark[aria-pressed="true"] { background: #111; color: #fff; }
@@ -464,7 +469,8 @@ input[type="checkbox"] { accent-color: #ab23eb; }
 dialog { color: #111; background: #eae9e9; border: 1px solid #888; }
 dialog::backdrop { background: #0b0b0bd1; }
 .detail-content h2 { font-family: "Archivo Black", "DM Sans", sans-serif; font-size: clamp(26px, 4vw, 40px); line-height: 1.03; text-transform: uppercase; }
-.detail-content .category { color: #7c249a; }
+.detail-content .category { color: #7c249a; font-size: 14px; }
+.detail-content p:not(.category) { font-size: 16px; line-height: 1.65; }
 .detail-content .muted, .detail-content .deadline span { color: #424042; }
 .detail-content a, .text-button, .calendar-actions a { color: var(--accent-pink); }
 .criterion-state.match, .countdown { color: #5c267c; }
@@ -526,7 +532,7 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
   width: 100%;
   contain: inline-size;
   margin: 0 0 46px;
-  padding: 16px 0;
+  padding: 10px 0;
   border-block: 1px solid var(--accent-pink);
   background: var(--background);
   color: var(--paper);
@@ -536,7 +542,7 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: opportunity-marquee 32s linear infinite;
+  animation: opportunity-marquee 64s linear infinite;
 }
 .marquee-group {
   display: flex;
@@ -544,15 +550,15 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
   align-items: center;
   justify-content: space-around;
   min-width: 100vw;
-  font: 400 clamp(17px, 2vw, 27px)/1.2 "Archivo Black", "DM Sans", sans-serif;
+  font: 400 clamp(14px, 1.2vw, 17px)/1.3 "Archivo Black", "DM Sans", sans-serif;
 }
 .marquee-group > span { display: flex; align-items: center; white-space: nowrap; }
 .marquee-separator {
   display: inline-block;
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin-inline: 24px;
+  width: 14px;
+  height: 14px;
+  margin-inline: 18px;
   font-size: 0;
   background: var(--accent-pink);
   clip-path: polygon(44% 0, 56% 0, 56% 35%, 81% 10%, 90% 19%, 65% 44%, 100% 44%, 100% 56%, 65% 56%, 90% 81%, 81% 90%, 56% 65%, 56% 100%, 44% 100%, 44% 65%, 19% 90%, 10% 81%, 35% 56%, 0 56%, 0 44%, 35% 44%, 10% 19%, 19% 10%, 44% 35%);
@@ -577,7 +583,7 @@ a:is(:hover, :focus-visible) .cta-arrow { transform: translate(2px, -2px); }
 
 @media (max-width: 640px) {
   .hero h1 { font-size: clamp(25px, 7vw, 44px); }
-  .opportunity-marquee { padding-block: 12px; margin-bottom: 30px; }
+  .opportunity-marquee { padding-block: 8px; margin-bottom: 30px; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .card-actions, .calendar-actions { gap: 10px; }
   .card-actions a, .calendar-actions a { max-width: 100%; }
