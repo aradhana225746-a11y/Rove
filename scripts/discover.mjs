@@ -1,3 +1,4 @@
+import {tidyQueue,expireRecords,dataHealth} from "../lib/maintenance.mjs";
 import {extractOlostep} from "../lib/olostep.mjs";
 import {ingestCorners} from "../lib/corners.mjs";
 import {ingestAlerts} from "../lib/alerts.mjs";
@@ -13,6 +14,7 @@ const report={boards:0,boardPublished:0,boardClosed:0,checked:0,saved:0,unchange
 try{
  const seed=db.prepare("INSERT OR IGNORE INTO sources(host,organisation) VALUES(?,?)");for(const [host,org] of Object.entries(trusted))seed.run(host,org);
  initDiscovery(db);
+ report.startedAt=now;
  const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
  const candidates=new Map(sources.map(s=>[s.url,s]));
  const provider=process.env.RADAR_EXTRACTION_PROVIDER||"olostep";
@@ -29,9 +31,10 @@ try{
  }
  const corners=await ingestCorners(db,now);
  report.cornersArticles=corners.articles;report.cornersLinks=corners.links;report.cornersQueued=corners.queued;report.errors+=corners.errors;
+ report.retiredLeads=tidyQueue(db,now);
  if(hasLLM)for(const r of nextCandidates(db,now,20))if(!candidates.has(r.url))candidates.set(r.url,{url:r.url,attempts:r.attempts});
  // Retain known approved pages from prior runs so changes are revisited.
- for(const r of db.prepare("SELECT DISTINCT source_url FROM opportunities WHERE demo=0 AND board_key IS NULL AND status!='closed' LIMIT 50").all())if(!candidates.has(r.source_url))candidates.set(r.source_url,{url:r.source_url});
+ for(const r of db.prepare("SELECT source_url FROM opportunities WHERE demo=0 AND source_valid=1 AND board_key IS NULL AND status!='closed' GROUP BY source_url ORDER BY min(last_checked),source_url LIMIT 50").all())if(!candidates.has(r.source_url))candidates.set(r.source_url,{url:r.source_url});
  for(const s of [...candidates.values()].slice(0,60)){
  const url=canonical(s.url);if(!url)continue;
  if(!validSource(url,hosts)){report.unapproved++;continue;}
@@ -40,7 +43,7 @@ try{
  const kind=s.kind||sources.find(x=>canonical(x.url)===url)?.kind;
  const digest=contentHash(kind?"parser-v4:"+page.html:provider+"-v2:"+JSON.stringify(pageInput(page)));
  const known=db.prepare("SELECT content_hash,result FROM processed_urls WHERE url=?").get(url);
- if(known?.content_hash===digest&&known.result==="processed"){report.unchanged++;db.prepare("UPDATE opportunities SET last_checked=? WHERE source_url=? AND demo=0").run(now,page.url);finishCandidate(db,url);continue;}
+ if(!kind&&known?.content_hash===digest&&known.result==="processed"&&!db.prepare("SELECT 1 FROM opportunities WHERE source_url=? AND demo=0 AND status='upcoming' AND julianday(last_checked)<julianday(?) - 2").get(page.url,now)){report.unchanged++;db.prepare("UPDATE opportunities SET last_checked=? WHERE source_url=? AND demo=0 AND status!='upcoming'").run(now,page.url);finishCandidate(db,url);continue;}
  let records=kind?parseKnown({...s,kind},page,now):[];
  if(!kind){
  // Preserve manually reviewed snapshots; do not let a model overwrite their eligibility.
@@ -62,7 +65,10 @@ try{
  }catch(e){report.errors++;deferCandidate(db,url,now,(s.attempts||0)+1);console.warn("Source check failed:",new URL(url).hostname,e.message);}
  }
  for(const board of boards){try{const result=syncBoard(db,board,await fetchBoard(board),now);report.boards++;report.boardPublished+=result.published;report.boardClosed+=result.closed;}catch(e){report.errors++;console.warn("Board check failed:",board.key,e.message);}}
- db.prepare("UPDATE opportunities SET status='closed' WHERE demo=0 AND deadline IS NOT NULL AND deadline<?").run(now);
+ report.expired=expireRecords(db,now);
+ report.health=dataHealth(db,now);
+ report.finishedAt=new Date().toISOString();
+ if(!report.health.ok)process.exitCode=1;
  report.pendingSources=db.prepare("SELECT count(*) n FROM pending_sources").get().n;report.queued=db.prepare("SELECT count(*) n FROM discovery_queue").get().n;console.log(JSON.stringify(report));console.log("Live records:",db.prepare("SELECT status,count(*) AS count FROM opportunities WHERE demo=0 GROUP BY status").all());
 }finally{db.close();}
 
