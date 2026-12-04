@@ -168,7 +168,7 @@ input:not([type="checkbox"]), select {
 }
 
 input[type="checkbox"] { accent-color: var(--green); width: 16px; height: 16px; flex: none; }
-.checks label, .demo { display: flex; align-items: center; gap: 6px; }
+.checks label { display: flex; align-items: center; gap: 6px; }
 legend { font-weight: 600; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
@@ -181,7 +181,6 @@ legend { font-weight: 600; }
 }
 
 .feed-title h2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.035em; }
-.demo { color: var(--muted); white-space: nowrap; font-size: 13px; }
 .feed-nav { overflow: auto; scrollbar-width: thin; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
 .feed-nav button { font-size: 14px; }
 

@@ -44,11 +44,10 @@ Requires Node.js 24 or later and npm.
 ```sh
 npm ci
 npm test
-npm run seed
 npm run dev
 ```
 
-Open http://localhost:3000. Use **Explore without profile**, then enable **Demo data** to see three synthetic examples. Demo records are separated from real records and cannot be used to apply.
+Open http://localhost:3000. Discover opens by default; populate the dashboard with real listings using the discovery command below.
 
 To discover real public listings, copy .env.example to .env, configure integrations as needed, and run:
 
