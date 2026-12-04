@@ -9,14 +9,14 @@ const KEY="opportunity-radar.profile.v1",SAVED_KEY="opportunity-radar.saved.v1";
 const views:[View,string][]=[["for-you","For you"],["explore","Explore all"],["closing","Closing soon"],["new","Newly added"],["saved","Saved"]];
 const countries=countryCodes.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name));
 export default function Home(){
-  const [ready,setReady]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[draft,setDraft]=useState<Profile>(emptyProfile),[edit,setEdit]=useState(false),[view,setView]=useState<View>("for-you"),[demo,setDemo]=useState(false),[items,setItems]=useState<Opportunity[]>([]),[more,setMore]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[storageError,setStorageError]=useState("");
+  const [ready,setReady]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[draft,setDraft]=useState<Profile>(emptyProfile),[edit,setEdit]=useState(false),[view,setView]=useState<View>("explore"),[demo,setDemo]=useState(false),[items,setItems]=useState<Opportunity[]>([]),[more,setMore]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[storageError,setStorageError]=useState("");
   const [saved,setSaved]=useState<string[]>([]),[search,setSearch]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[retry,setRetry]=useState(0);
   const dialog=useRef<HTMLDialogElement>(null);
   const [detail,setDetail]=useState<Opportunity|null>(null);
   useEffect(()=>{if(detail)dialog.current?.showModal();},[detail]);
   const active=useRef<AbortController|null>(null),offset=useRef(0);
   const all=view==="explore"||view==="saved"||!profile;
-  useEffect(()=>{try{const value=localStorage.getItem(KEY);if(value){const p=cleanProfile(JSON.parse(value));setProfile(p);setDraft(p);}else{setEdit(true);setView("explore");}const bookmarks=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");if(Array.isArray(bookmarks))setSaved([...new Set<string>(bookmarks.filter((x:unknown):x is string=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)))].slice(0,200));}catch{setEdit(true);setView("explore");}setReady(true);},[]);
+  useEffect(()=>{try{const value=localStorage.getItem(KEY);if(value){const p=cleanProfile(JSON.parse(value));setProfile(p);setDraft(p);}else{setView("explore");}const bookmarks=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");if(Array.isArray(bookmarks))setSaved([...new Set<string>(bookmarks.filter((x:unknown):x is string=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)))].slice(0,200));}catch{setView("explore");}setReady(true);},[]);
   const savedFilter=view==="saved"?JSON.stringify(saved):"[]";
   const requestKey=JSON.stringify({profile,view,query,category,demo,savedFilter,retry,edit,ready});
   async function fetchPage(reset:boolean,controller:AbortController){

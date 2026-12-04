@@ -6,13 +6,14 @@ import {openDb,feed} from "../lib/db.mjs";
 import {syncBoard} from "../lib/boards.mjs";
 const now="2026-12-05T00:00:00Z";
 test("calendar dates preserve source day; deadlines display consistently in IST",()=>{
- assert.equal(formatDate("2026-12-03T23:30:00-05:00"),"03/12/26");
+ assert.equal(formatDate("2026-12-03T23:30:00-05:00"),"3rd December 2026");
+ for(const [day,suffix] of [[1,"st"],[2,"nd"],[3,"rd"],[11,"th"],[12,"th"],[13,"th"],[19,"th"],[21,"st"],[22,"nd"],[23,"rd"],[31,"st"]])assert.equal(formatDate("2026-01-"+String(day).padStart(2,"0")),day+suffix+" January 2026");
  assert.equal(calendarDate("2026-02-30"),null);
  assert.equal(calendarDate("2027-01-01",now),null);
- assert.equal(formatDeadline({deadline:"2026-12-03T22:00:00Z"}),"04/12/26");
- assert.equal(formatDeadline({deadline_date:"2026-12-03"},true),"03/12/26 (time not specified)");
+ assert.equal(formatDeadline({deadline:"2026-12-03T22:00:00Z"}),"4th December 2026");
+ assert.equal(formatDeadline({deadline_date:"2026-12-03"},true),"3rd December 2026 (time not specified)");
  assert.equal(formatDeadline({deadline_label:"Rolling applications"}),"Rolling applications");
- assert.equal(formatInlineDates("Due 2026-12-03"),"Due 03/12/26");
+ assert.equal(formatInlineDates("Due 2026-12-03"),"Due 3rd December 2026");
 });
 test("only specific matching original announcement metadata is accepted",()=>{
  const record={title:"Example Research Internship 2027",cycle:"2027"};
