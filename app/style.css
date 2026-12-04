@@ -492,3 +492,17 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
 .primary-nav button[aria-current="page"], .feed-nav button[aria-pressed="true"] {
   color: #f457ae;
 }
+
+.card-actions a, .calendar-actions a, .calendar-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #111;
+  border-radius: 0;
+  text-decoration: none;
+}
+.card-actions a:hover, .calendar-actions a:hover {
+  background: #f6d8e8;
+}
