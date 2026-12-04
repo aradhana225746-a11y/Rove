@@ -117,3 +117,23 @@ npm audit --omit=dev
 ```
 
 Tests cover profile filtering, stale/expired records, source allowlists, deduplication, alert parsing, employer snapshots, search limits, evidence validation and Olostep response handling. Live deployment checks cover read-only access, invalid/oversized requests, private-file exposure and the redesigned dashboard. These checks are not a full penetration test.
+
+
+### Optional automatic deployment (Rose VM)
+
+The pull-based deployment checks GitHub every five minutes. It deploys only the current main commit with a successful CI push run. The private repository requires a fine-grained GitHub personal access token restricted to this repository, with read-only Contents and Actions permissions (Metadata is automatic). Store it on the VM, outside the repository, at `~/.config/opportunity-radar/github-read-token` with mode 600. Never commit or print the token.
+
+The deploy script stages the commit, installs locked dependencies, runs tests and builds before switching the running application. It preserves `.env` and `data/`, coordinates with the discovery lock, checks the local web page and API after restarting, and attempts code/build rollback on failed health checks. It does not roll back database schema changes: changes requiring irreversible migrations must be deployed separately. A missing token, failing CI, dirty checkout or running discovery defers deployment. No GitHub write access or incoming deployment port is needed.
+
+```sh
+# On the VM; enter the token interactively, not as a shell argument.
+mkdir -p ~/.config/opportunity-radar
+chmod 700 ~/.config/opportunity-radar
+umask 077
+read -r -s -p "GitHub read-only token: " token
+printf '%s\n' "$token" > ~/.config/opportunity-radar/github-read-token
+unset token
+chmod 600 ~/.config/opportunity-radar/github-read-token
+```
+
+The five-minute deploy cron checks for a new CI-approved commit. Review `data/deploy.log` for deployment outcomes. Repository access is required before this can work.
