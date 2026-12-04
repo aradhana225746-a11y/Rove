@@ -3,14 +3,6 @@
 set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
-token="$HOME/.config/opportunity-radar/github-read-token"
-# This script also serves as git's noninteractive credential helper.
-case "${1:-}" in
-  Username*) printf '%s\n' x-access-token; exit;;
-  Password*) cat "$token"; exit;;
-esac
-[ -s "$token" ] || { echo "Deployment not enabled: read-only GitHub credential missing"; exit 0; }
-[ "$(stat -c %a "$token")" = 600 ] || { echo "Credential must have mode 600"; exit 1; }
 mkdir -p data
 exec 8>data/deploy.lock
 flock -n 8 || exit 0
@@ -18,7 +10,7 @@ sha=$(/usr/bin/node scripts/deploy-check.mjs)
 [ "$sha" != pending ] || { echo "CI not yet green"; exit 0; }
 [ -z "$(git status --porcelain)" ] || { echo "Deployment skipped: working tree has changes"; exit 1; }
 [ "$(cat data/deployed-sha 2>/dev/null || true)" != "$sha" ] || exit 0
-GIT_ASKPASS="$root/scripts/deploy.sh" GIT_TERMINAL_PROMPT=0 git -c credential.helper= fetch --no-tags https://github.com/aradhana225746-a11y/opportunity-radar.git "$sha"
+GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false git -c credential.helper= fetch --no-tags https://github.com/aradhana225746-a11y/opportunity-radar.git "$sha"
 [ "$(git rev-parse FETCH_HEAD)" = "$sha" ]
 if [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse "$sha^{tree}")" ]; then
  printf '%s\n' "$sha" > data/deployed-sha
@@ -34,6 +26,7 @@ cleanup(){
  trap - EXIT
  if [ "$switched" = 1 ]; then
   echo "Deployment failed; restoring previous release"
+  touch data/deploying
   stop_web || { echo "Rollback could not stop web process; release retained at $stage"; exit 1; }
   git checkout --detach "$previous" || { echo "Rollback checkout failed"; exit 1; }
   if [ -d "$stage/old-next" ]; then rm -rf "$root/.next"; mv "$stage/old-next" "$root/.next"; fi
