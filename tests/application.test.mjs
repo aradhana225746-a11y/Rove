@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {cleanTracker,deadlineCountdown,calendarEvent,eligibilityBreakdown} from "../lib/application.mjs";
+import {cleanTracker,deadlineCountdown,deadlinePassed,calendarEvent,eligibilityBreakdown} from "../lib/application.mjs";
 import {openDb,feed} from "../lib/db.mjs";
 const now="2026-12-05T06:00:00Z";
 test("tracker migrates old bookmarks and validates stages and identifiers",()=>{
@@ -30,3 +30,5 @@ test("eligibility distinguishes matches, conflicts and missing information even 
  assert.equal(b.find(x=>x.key==="nationality").state,"match");assert.equal(b.find(x=>x.key==="level").state,"conflict");assert.equal(b.find(x=>x.key==="field").state,"profile_missing");assert.equal(b.find(x=>x.key==="year").state,"unknown");
  const db=openDb(":memory:");try{db.prepare("INSERT INTO opportunities(id,title,organisation,category,cycle,source_url,last_checked,status,source_valid,levels) VALUES(?,?,?,?,?,?,?,?,?,?)").run("a","Example","University","Scholarships","2027","https://example.edu",now,"open",1,'["PhD"]');const r=feed(db,{level:"Undergraduate"},{all:true,now}).items[0];assert.equal(r.eligibility_breakdown.find(x=>x.key==="level").state,"conflict");assert.equal("levels" in r,false);}finally{db.close();}
 });
+
+test("loaded discovery cards expire at midnight IST while date-only deadlines remain valid through the day",()=>{const o={status:"open",deadline_date:"2026-12-05"};assert.equal(deadlinePassed(o,"2026-12-05T18:29:59Z"),false);assert.equal(deadlinePassed(o,"2026-12-05T18:30:00Z"),true);assert.equal(deadlinePassed({status:"open",deadline:"2026-12-05T18:40:00Z"},"2026-12-05T18:30:00Z"),false);assert.equal(deadlinePassed({status:"open",deadline_label:"Rolling"},"2026-12-05T18:30:00Z"),false);});
