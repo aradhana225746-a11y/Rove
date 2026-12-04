@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap");
 
 :root {
   color-scheme: light;
@@ -341,3 +341,143 @@ dialog { background: var(--paper); }
 .criterion-state { flex-shrink:0; color:var(--muted); }
 .criterion-state.match { color:var(--green); }
 .criterion-state.conflict { color:#924d37; }
+
+/* Bold editorial direction for the opportunity directory. */
+:root {
+  --background: #101010;
+  --paper: #eae9e9;
+  --ink: #111111;
+  --muted: #454545;
+  --green: #ef4ba9;
+  --line: #777477;
+  --panel: #eae9e9;
+  --purple: #a13af2;
+}
+body { color: #f2f0f2; }
+main { max-width: 1390px; padding-inline: clamp(18px, 4vw, 56px); }
+h1, h2, h3 { letter-spacing: -.035em; }
+.site-header {
+  min-height: 82px;
+  background: #101010;
+  border-bottom: 1px solid #333;
+}
+.primary-nav button, .feed-nav button { color: #d0ccd0; }
+.primary-nav button[aria-current="page"], .feed-nav button[aria-pressed="true"] {
+  color: #fff;
+  border-bottom-color: var(--green);
+}
+.primary-nav button:hover:not(:disabled), .feed-nav button:hover:not(:disabled) { color: #fff; }
+.hero, .page-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: #eae9e9;
+  border: 0;
+  clip-path: polygon(0 0, 93% 0, 100% 12%, 100% 100%, 78% 100%, 73% 91%, 0 91%);
+}
+.hero {
+  min-height: 360px;
+  margin: 26px 0 68px;
+  padding: clamp(36px, 5vw, 72px);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: clamp(148px, 20vw, 270px);
+  aspect-ratio: 1;
+  right: clamp(32px, 8vw, 128px);
+  top: 50%;
+  transform: translateY(-50%) rotate(12deg);
+  background: var(--purple);
+  clip-path: polygon(50% 0, 58% 15%, 69% 2%, 72% 20%, 89% 10%, 86% 29%, 100% 28%, 88% 43%, 100% 50%, 86% 57%, 100% 72%, 83% 72%, 89% 91%, 72% 80%, 69% 98%, 57% 85%, 50% 100%, 43% 85%, 31% 98%, 28% 80%, 11% 91%, 17% 72%, 0 72%, 14% 57%, 0 50%, 12% 43%, 0 28%, 14% 29%, 11% 10%, 28% 20%, 31% 2%, 42% 15%);
+}
+.hero-copy { max-width: min(72%, 780px); position: relative; z-index: 1; }
+.hero h1 {
+  max-width: 12ch;
+  font: 400 clamp(46px, 6.7vw, 93px)/.93 "Archivo Black", "DM Sans", sans-serif;
+  letter-spacing: -.065em;
+  text-transform: uppercase;
+}
+.hero h1 em { color: inherit; font-style: normal; }
+.hero-copy p { max-width: 49ch; color: #2b2b2b; font-size: 17px; }
+.page-intro {
+  min-height: 220px;
+  padding: clamp(30px, 4vw, 56px);
+  margin: 26px 0 54px;
+}
+.page-intro h1 { max-width: 16ch; font: 400 clamp(36px, 5vw, 66px)/.98 "Archivo Black", "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: -.055em; }
+.page-intro p { color: #333; }
+.feed-title h2 {
+  color: #fff;
+  font: 400 clamp(32px, 4vw, 52px)/1 "Archivo Black", "DM Sans", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.045em;
+}
+.feed-title .muted, .result-line, section > .muted, .demo { color: #bcb8bc; }
+.feed-nav { border-bottom-color: #424042; }
+.toolbar { gap: 12px; }
+.toolbar input, .toolbar select {
+  background: #eae9e9;
+  border: 1px solid #9b989b;
+  border-radius: 0;
+  color: #111;
+}
+.toolbar button[type="submit"], button:not(.card-open):not(.bookmark):not(.text-button):not(.secondary):not(.primary-nav button):not(.feed-nav button) {
+  background: var(--green);
+  border-color: var(--green);
+  color: #111;
+}
+.opportunity-card, .empty, .profile-form {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: #a6a3a6;
+  border-radius: 0;
+}
+.opportunity-card {
+  min-height: 230px;
+  padding: 23px;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 92% 100%, 0 100%);
+  transition: background-color .15s, transform .15s;
+}
+.opportunity-card:nth-child(4n + 1) { background: #f457ae; }
+.opportunity-card:hover { background: #f8afd7; border-color: #111; transform: translateY(-3px); box-shadow: none; }
+.opportunity-card h3 {
+  margin: 11px 0;
+  font: 400 clamp(20px, 2vw, 25px)/1.05 "Archivo Black", "DM Sans", sans-serif;
+  letter-spacing: -.04em;
+}
+.opportunity-card .category, .opportunity-card .org, .opportunity-card .card-date, .opportunity-card .card-announcement { color: #262326; }
+.opportunity-card .card-date { border-top: 1px solid #7d777c; }
+.bookmark { color: #111; }
+.bookmark:hover, .bookmark[aria-pressed="true"] { background: #111; color: #fff; }
+.card-open { color: inherit; }
+.opportunity-card:focus-within { outline-color: #fff; outline-offset: 3px; }
+.empty h3 { font-family: "Archivo Black", "DM Sans", sans-serif; }
+.saved-empty { background: #eae9e9; }
+.profile-section { border-top-color: #a6a3a6; }
+.profile-form :is(input:not([type=checkbox]), select) { border-color: #8b888b; background: #f8f7f8; }
+.profile-form .muted, .profile-form .profile-section legend { color: #393639; }
+.profile-form .checks label { color: #1c1a1c; }
+input[type="checkbox"] { accent-color: #ab23eb; }
+dialog { color: #111; background: #eae9e9; border: 1px solid #888; }
+dialog::backdrop { background: #0b0b0bd1; }
+.detail-content h2 { font-family: "Archivo Black", "DM Sans", sans-serif; font-size: clamp(26px, 4vw, 40px); line-height: 1.03; text-transform: uppercase; }
+.detail-content .category { color: #7c249a; }
+.detail-content .muted, .detail-content .deadline span { color: #424042; }
+.detail-content a, .text-button, .calendar-actions a { color: #b12072; }
+.criterion-state.match, .countdown { color: #5c267c; }
+.tracker-filters button[aria-pressed="true"] { background: #f457ae; color: #111; border-color: #111; }
+footer { border-top-color: #444; color: #c3bec3; }
+@media (max-width: 640px) {
+  .site-header { min-height: 64px; }
+  .hero { min-height: 350px; padding: 31px 25px; align-items: flex-start; clip-path: polygon(0 0, 95% 0, 100% 6%, 100% 100%, 80% 100%, 75% 94%, 0 94%); }
+  .hero-copy { max-width: 100%; }
+  .hero h1 { max-width: 10ch; font-size: clamp(37px, 9vw, 58px); }
+  .hero-copy p { max-width: 30ch; font-size: 14px; }
+  .hero::after { width: 116px; right: 18px; top: auto; bottom: 24px; transform: rotate(12deg); }
+  .page-intro { min-height: 185px; padding: 27px; clip-path: polygon(0 0, 95% 0, 100% 9%, 100% 100%, 80% 100%, 75% 92%, 0 92%); }
+  .page-intro h1 { font-size: clamp(30px, 8vw, 46px); }
+  .opportunity-card { min-height: 200px; }
+}
