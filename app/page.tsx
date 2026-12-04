@@ -1,5 +1,7 @@
 "use client";
 import { useEffect,useRef,useState } from "react";
+import { OpportunityHero, OpportunityMarquee } from "./components/OpportunityHero";
+import { useOpportunityMotion } from "./useOpportunityMotion";
 import {applicationStages,cleanTracker,deadlineCountdown,deadlinePassed,calendarEvent} from "../lib/application.mjs";
 import {formatDate,formatDeadline,formatInlineDates} from "../lib/dates.mjs";
 import { categories, levels, disciplines, fundingOptions, emptyProfile, cleanProfile, countryCodes, countryName } from "../lib/profile.mjs";
@@ -61,8 +63,11 @@ export default function Home(){
   }
 
   const visibleItems=view==="saved"?items:items.filter(o=>!deadlinePassed(o,clock));
+  const main=useRef<HTMLElement>(null);
+  const motionView=edit?"profile":view==="saved"?"saved":"discover";
+  useOpportunityMotion(main,motionView,ready,visibleItems.map(o=>o.id).join(","));
   if(!ready)return <main>Loading…</main>;
-  return <main>
+  return <main ref={main}>
     <header className="site-header">
       <nav className="primary-nav" aria-label="Main navigation">
         <button type="button" aria-current={!edit&&view!=="saved"?"page":undefined} onClick={openDiscover}>Discover</button>
@@ -70,12 +75,10 @@ export default function Home(){
         <button type="button" aria-current={edit?"page":undefined} onClick={openProfile}>Profile</button>
       </nav>
     </header>
-    {!edit&&view!=="saved"&&<div className="hero">
-      <div className="hero-copy">
-        <h1>Find your next <em>opportunity</em></h1>
-        <p>Explore scholarships, internships and programs{profile?" matched to your profile":" from official sources"}.</p>
-      </div>
-    </div>}
+    {!edit&&view!=="saved"&&<>
+      <OpportunityHero personalized={Boolean(profile)} />
+      <OpportunityMarquee />
+    </>}
   {storageError&&<p role="alert">{storageError}</p>}
   {edit?<section aria-labelledby="profile-heading">
     <div className="page-intro">
@@ -113,7 +116,7 @@ export default function Home(){
         <button className="secondary" type="button" onClick={()=>{setEdit(false);chooseView("explore");}}>Explore without profile</button>
       </div>
     </form>
-  </section>:<section aria-labelledby="feed-heading">
+  </section>:<section className="opportunity-feed" aria-labelledby="feed-heading">
     {view==="saved"&&<div className="page-intro">
       <h1 id="feed-heading">Application tracker</h1>
       <p>Track your applications from saved to decision. Progress stays in this browser.</p>
@@ -150,10 +153,11 @@ export default function Home(){
         <button className="secondary close-detail" onClick={()=>dialog.current?.close()} autoFocus>Close</button>
         <p className="category">{detail.category}</p><h2 id="detail-title">{detail.title}</h2>
         <p>{detail.organisation}</p><p className="muted">{detail.location_label||(detail.country?countryName(detail.country):"Location unspecified")}</p>
-        {!all&&profile&&<p className="muted">{detail.matched_criteria>0?`${detail.matched_criteria} stated profile criteria match`:detail.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{detail.unknown_criteria>0?` · ${detail.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{formatInlineDates(detail.summary)}</p><div className="meta"><span className={"status "+detail.status}>{detail.status==="unknown"?"Unconfirmed":detail.status}</span><span>{detail.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{formatDeadline(detail,true)}</strong>{countdown(detail)}</div><div className="deadline"><span>Announced</span><strong>{formatDate(detail.announced_date)||"Not confirmed by source"}</strong></div><section className="application-controls"><h3>Your application</h3><label>Progress<select aria-label="Application progress" value={stageFor(detail.id)} onChange={e=>updateStage(detail.id,e.target.value)}><option value="">Not tracked</option>{applicationStages.map(stage=><option key={stage}>{stage}</option>)}</select></label>{calendarEvent(detail,clock)&&<div className="calendar-actions"><button className="secondary" type="button" onClick={()=>exportCalendar(detail)}>Download calendar event</button><a href={calendarEvent(detail,clock)?.google} target="_blank" rel="noopener noreferrer">Google Calendar</a></div>}<p className="muted">Progress is saved on this device. Calendar events use the official deadline, not an invented time.</p></section><section><h3>Eligibility</h3><p>{formatInlineDates(detail.eligibility)||"Check eligibility at the official source."}</p><div className="eligibility-breakdown"><h3>Profile match</h3>{!profile&&<p className="muted">Add your academic profile to compare the recorded criteria.</p>}<div className="criteria-list">{detail.eligibility_breakdown?.map(c=><div key={c.key} className="criterion"><div><strong>{c.label}</strong><span>{c.requirement?"Listed: "+c.requirement:"Requirement not confirmed"}</span>{c.profileValue&&<span>Your profile: {c.profileValue}</span>}</div><span className={"criterion-state "+c.state}>{({match:"Matches",conflict:"Does not match",unknown:"Unconfirmed",profile_missing:"Profile needed"} as Record<string,string>)[c.state]}</span></div>)}</div><p className="muted">These are recorded criteria only, not a complete eligibility decision. Check the official requirements.</p></div><p className="muted">Source checked: {formatDate(detail.last_checked)||"Unknown"}{detail.first_seen?" · Discovered "+formatDate(detail.first_seen):""}</p></section><div className="card-actions">{detail.apply_url&&detail.status==="open"&&!deadlinePassed(detail,clock)&&<a href={detail.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}<a href={detail.source_url} target="_blank" rel="noopener noreferrer">Official source</a></div>
+        {!all&&profile&&<p className="muted">{detail.matched_criteria>0?`${detail.matched_criteria} stated profile criteria match`:detail.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{detail.unknown_criteria>0?` · ${detail.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{formatInlineDates(detail.summary)}</p><div className="meta"><span className={"status "+detail.status}>{detail.status==="unknown"?"Unconfirmed":detail.status}</span><span>{detail.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{formatDeadline(detail,true)}</strong>{countdown(detail)}</div><div className="deadline"><span>Announced</span><strong>{formatDate(detail.announced_date)||"Not confirmed by source"}</strong></div><section className="application-controls"><h3>Your application</h3><label>Progress<select aria-label="Application progress" value={stageFor(detail.id)} onChange={e=>updateStage(detail.id,e.target.value)}><option value="">Not tracked</option>{applicationStages.map(stage=><option key={stage}>{stage}</option>)}</select></label>{calendarEvent(detail,clock)&&<div className="calendar-actions"><button className="secondary" type="button" onClick={()=>exportCalendar(detail)}>Download calendar event</button><a href={calendarEvent(detail,clock)?.google} target="_blank" rel="noopener noreferrer">Google Calendar<span className="cta-arrow" aria-hidden="true">↗</span></a></div>}<p className="muted">Progress is saved on this device. Calendar events use the official deadline, not an invented time.</p></section><section><h3>Eligibility</h3><p>{formatInlineDates(detail.eligibility)||"Check eligibility at the official source."}</p><div className="eligibility-breakdown"><h3>Profile match</h3>{!profile&&<p className="muted">Add your academic profile to compare the recorded criteria.</p>}<div className="criteria-list">{detail.eligibility_breakdown?.map(c=><div key={c.key} className="criterion"><div><strong>{c.label}</strong><span>{c.requirement?"Listed: "+c.requirement:"Requirement not confirmed"}</span>{c.profileValue&&<span>Your profile: {c.profileValue}</span>}</div><span className={"criterion-state "+c.state}>{({match:"Matches",conflict:"Does not match",unknown:"Unconfirmed",profile_missing:"Profile needed"} as Record<string,string>)[c.state]}</span></div>)}</div><p className="muted">These are recorded criteria only, not a complete eligibility decision. Check the official requirements.</p></div><p className="muted">Source checked: {formatDate(detail.last_checked)||"Unknown"}{detail.first_seen?" · Discovered "+formatDate(detail.first_seen):""}</p></section><div className="card-actions">{detail.apply_url&&detail.status==="open"&&!deadlinePassed(detail,clock)&&<a href={detail.apply_url} target="_blank" rel="noopener noreferrer">Apply<span className="cta-arrow" aria-hidden="true">↗</span></a>}<a href={detail.source_url} target="_blank" rel="noopener noreferrer">Official source<span className="cta-arrow" aria-hidden="true">↗</span></a></div>
       </div>}
     </dialog>
     {loading&&<p role="status">Loading opportunities…</p>}{more&&<button disabled={loading} onClick={loadMore}>Load more</button>}</section>}
   <footer>Review eligibility at the official source before applying.</footer></main>;
 }
+
 

@@ -6,7 +6,7 @@
   --paper: #fefdfa;
   --ink: #272c25;
   --muted: #5c685e;
-  --green: #273f30;
+  --accent-pink: #FF2D95;
   --line: #d4d6cd;
   --panel: #ecebe2;
 }
@@ -35,9 +35,9 @@ button, input, select { font: inherit; }
 button {
   min-height: 42px;
   padding: 8px 15px;
-  border: 1px solid var(--green);
+  border: 1px solid var(--accent-pink);
   border-radius: 0;
-  background: var(--green);
+  background: var(--accent-pink);
   color: white;
   cursor: pointer;
   font-weight: 600;
@@ -52,7 +52,7 @@ button.secondary {
 button:disabled { opacity: .48; cursor: default; }
 
 :where(button, a, input, select, summary):focus-visible {
-  outline: 2px solid #bd6447;
+  outline: 2px solid var(--accent-pink);
   outline-offset: 3px;
 }
 
@@ -78,11 +78,11 @@ button:disabled { opacity: .48; cursor: default; }
 .primary-nav button[aria-current="page"],
 .feed-nav button[aria-pressed="true"] {
   color: var(--ink);
-  border-bottom-color: #b95940;
+  border-bottom-color: var(--accent-pink);
 }
 
 .primary-nav button:hover:not(:disabled), .feed-nav button:hover:not(:disabled) {
-  color: var(--green);
+  color: var(--accent-pink);
 }
 
 .hero {
@@ -167,7 +167,7 @@ input:not([type="checkbox"]), select {
   color: var(--ink);
 }
 
-input[type="checkbox"] { accent-color: var(--green); width: 16px; height: 16px; flex: none; }
+input[type="checkbox"] { accent-color: var(--accent-pink); width: 16px; height: 16px; flex: none; }
 .checks label { display: flex; align-items: center; gap: 6px; }
 legend { font-weight: 600; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -199,7 +199,7 @@ legend { font-weight: 600; }
 .text-button {
   border: 0;
   background: transparent;
-  color: var(--green);
+  color: var(--accent-pink);
   padding: 0;
   text-decoration: none;
   min-height: 0;
@@ -226,7 +226,7 @@ legend { font-weight: 600; }
 .opportunity-card:hover { border-color: #aab59f; }
 
 .card-top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
-.category { color: var(--green); font-size: 13px; margin: 2px 0; }
+.category { color: var(--accent-pink); font-size: 13px; margin: 2px 0; }
 .bookmark {
   display: grid;
   place-items: center;
@@ -238,13 +238,13 @@ legend { font-weight: 600; }
   background: transparent;
   color: var(--muted);
 }
-.bookmark:hover, .bookmark[aria-pressed="true"] { color: var(--green); background: #eef3e9; }
+.bookmark:hover, .bookmark[aria-pressed="true"] { color: var(--accent-pink); background: #eef3e9; }
 .org { color: var(--muted); font-size: 13px; margin-top: 3px; }
 .opportunity-card h3 { font-size: 18px; letter-spacing: -.015em; margin: 5px 0 1px; }
 .opportunity-card p:not(.category) { font-size: 14px; line-height: 1.45; }
 .meta { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 3px; margin: 9px 0; font-size: 13px; color: var(--muted); }
 .status { text-transform: capitalize; }
-.meta .open { color: var(--green); }
+.meta .open { color: var(--accent-pink); }
 .meta .upcoming { color: #735719; }
 .meta .closed { color: #85443d; }
 .deadline { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 12px; font-size: 14px; }
@@ -253,7 +253,7 @@ legend { font-weight: 600; }
 details { font-size: 13px; margin: 0 0 13px; color: var(--muted); }
 details summary { color: var(--ink); font-weight: 600; cursor: pointer; }
 .card-actions { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--line); display: flex; gap: 14px; flex-wrap: wrap; }
-.card-actions a { color: var(--green); font-size: 13px; font-weight: 600; text-underline-offset: 2px; }
+.card-actions a { color: var(--accent-pink); font-size: 13px; font-weight: 600; text-underline-offset: 2px; }
 .empty { padding-block: 32px; margin-top: 18px; }
 .empty h3 { margin: 0; font-size: 20px; }
 footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
@@ -288,7 +288,7 @@ footer { margin-top: 40px; padding: 16px 0; border-top: 1px solid var(--line); c
 .bookmark { z-index: 1; position: relative; font-size: 13px; }
 .card-open { padding: 0; min-height: 0; background: transparent; color: inherit; border: 0; text-align: left; font: inherit; }
 .card-open::after { content: ""; position: absolute; inset: 0; border-radius: 0; }
-.opportunity-card:focus-within { outline: 2px solid var(--green); }
+.opportunity-card:focus-within { outline: 2px solid var(--accent-pink); }
 .opportunity-card .card-date { margin: auto 0 0; padding-top: 16px; color: var(--muted); }
 .profile-form { max-width: none; }
 dialog { width: min(560px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 0; max-height: 85dvh; color: var(--ink); }
@@ -313,34 +313,34 @@ dialog::backdrop { background: #20291db0; }
 .category, .card-date, .result-line, .detail-content .deadline, .profile-section legend {
   font-family: "IBM Plex Mono", monospace;
 }
-.category { font-size: 11px; letter-spacing: .035em; color: #924d37; }
+.category { font-size: 11px; letter-spacing: .035em; color: var(--accent-pink); }
 .opportunity-card h3 { font: 400 23px/1.1 "Instrument Serif", Georgia, serif; margin: 12px 0 5px; }
 .opportunity-card .card-date { border-top: 1px solid var(--line); padding-top: 10px; font-size: 11px; }
 .opportunity-card .org { padding-bottom: 20px; }
 .profile-section legend { font-size: 14px; }
 .detail-content h2 { font-size: 36px; }
-.toolbar button[type="submit"] { background: #a44934; border-color: #a44934; }
+.toolbar button[type="submit"] { background: var(--accent-pink); border-color: var(--accent-pink); }
 dialog { background: var(--paper); }
 
 .opportunity-card .card-announcement { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
 
 /* Application tools retain the lightweight editorial layout. */
-.countdown { display:inline-block; color:var(--green); font-size:12px; line-height:1.4; }
+.countdown { display:inline-block; color:var(--accent-pink); font-size:12px; line-height:1.4; }
 .opportunity-card .countdown { margin-top:5px; }
-.countdown.urgent { color:#924d37; font-weight:600; }
+.countdown.urgent { color:var(--accent-pink); font-weight:600; }
 .tracker-filters { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
 .tracker-filters button { font-size:12px; min-height:34px; }
-.tracker-filters button[aria-pressed="true"] { border-color:var(--green); color:var(--green); background:#eef3e9; }
+.tracker-filters button[aria-pressed="true"] { border-color:var(--accent-pink); color:var(--accent-pink); background:#eef3e9; }
 .application-controls, .eligibility-breakdown { border-top:1px solid var(--line); margin-top:16px; padding-top:12px; }
 .application-controls label { display:flex; flex-direction:column; gap:6px; }
 .calendar-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }
-.calendar-actions a { color:var(--green); font-size:13px; }
+.calendar-actions a { color:var(--accent-pink); font-size:13px; }
 .criterion { display:flex; justify-content:space-between; gap:10px; align-items:start; padding:9px 0; border-bottom:1px solid var(--line); font-size:12px; }
 .criterion > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .criterion > div span { color:var(--muted); }
 .criterion-state { flex-shrink:0; color:var(--muted); }
-.criterion-state.match { color:var(--green); }
-.criterion-state.conflict { color:#924d37; }
+.criterion-state.match { color:var(--accent-pink); }
+.criterion-state.conflict { color:var(--accent-pink); }
 
 /* Bold editorial direction for the opportunity directory. */
 :root {
@@ -348,7 +348,7 @@ dialog { background: var(--paper); }
   --paper: #eae9e9;
   --ink: #111111;
   --muted: #454545;
-  --green: #ef4ba9;
+  --accent-pink: #FF2D95;
   --line: #777477;
   --panel: #eae9e9;
   --purple: #a13af2;
@@ -364,7 +364,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
 .primary-nav button, .feed-nav button { color: #d0ccd0; }
 .primary-nav button[aria-current="page"], .feed-nav button[aria-pressed="true"] {
   color: #fff;
-  border-bottom-color: var(--green);
+  border-bottom-color: var(--accent-pink);
 }
 .primary-nav button:hover:not(:disabled), .feed-nav button:hover:not(:disabled) { color: #fff; }
 .hero, .page-intro {
@@ -381,7 +381,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
   margin: 26px 0 68px;
   padding: clamp(36px, 5vw, 72px);
 }
-.hero::after {
+.hero-starburst {
   content: "";
   position: absolute;
   z-index: -1;
@@ -425,8 +425,8 @@ h1, h2, h3 { letter-spacing: -.035em; }
   color: #111;
 }
 .toolbar button[type="submit"], button:not(.card-open):not(.bookmark):not(.text-button):not(.secondary):not(.primary-nav button):not(.feed-nav button) {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--accent-pink);
+  border-color: var(--accent-pink);
   color: #111;
 }
 .opportunity-card, .empty, .profile-form {
@@ -441,8 +441,8 @@ h1, h2, h3 { letter-spacing: -.035em; }
   clip-path: polygon(0 0, 100% 0, 100% 88%, 92% 100%, 0 100%);
   transition: background-color .15s, transform .15s;
 }
-.opportunity-card:nth-child(4n + 1) { background: #f457ae; }
-.opportunity-card:hover { background: #f8afd7; border-color: #111; transform: translateY(-3px); box-shadow: none; }
+.opportunity-card:nth-child(4n + 1) { background: var(--accent-pink); }
+.opportunity-card:hover { background: var(--accent-pink); border-color: #111; transform: translateY(-3px); box-shadow: none; }
 .opportunity-card h3 {
   margin: 11px 0;
   font: 400 clamp(20px, 2vw, 25px)/1.05 "Archivo Black", "DM Sans", sans-serif;
@@ -466,9 +466,9 @@ dialog::backdrop { background: #0b0b0bd1; }
 .detail-content h2 { font-family: "Archivo Black", "DM Sans", sans-serif; font-size: clamp(26px, 4vw, 40px); line-height: 1.03; text-transform: uppercase; }
 .detail-content .category { color: #7c249a; }
 .detail-content .muted, .detail-content .deadline span { color: #424042; }
-.detail-content a, .text-button, .calendar-actions a { color: #b12072; }
+.detail-content a, .text-button, .calendar-actions a { color: var(--accent-pink); }
 .criterion-state.match, .countdown { color: #5c267c; }
-.tracker-filters button[aria-pressed="true"] { background: #f457ae; color: #111; border-color: #111; }
+.tracker-filters button[aria-pressed="true"] { background: var(--accent-pink); color: #111; border-color: #111; }
 footer { border-top-color: #444; color: #c3bec3; }
 @media (max-width: 640px) {
   .site-header { min-height: 64px; }
@@ -476,7 +476,7 @@ footer { border-top-color: #444; color: #c3bec3; }
   .hero-copy { max-width: 100%; }
   .hero h1 { max-width: 10ch; font-size: clamp(37px, 9vw, 58px); }
   .hero-copy p { max-width: 30ch; font-size: 14px; }
-  .hero::after { width: 116px; right: 18px; top: auto; bottom: 24px; transform: rotate(12deg); }
+  .hero-starburst { width: 116px; right: 18px; top: auto; bottom: 24px; transform: rotate(12deg); }
   .page-intro { min-height: 185px; padding: 27px; clip-path: polygon(0 0, 95% 0, 100% 9%, 100% 100%, 80% 100%, 75% 92%, 0 92%); }
   .page-intro h1 { font-size: clamp(30px, 8vw, 46px); }
   .opportunity-card { min-height: 200px; }
@@ -490,7 +490,7 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
   border-bottom: 0;
 }
 .primary-nav button[aria-current="page"], .feed-nav button[aria-pressed="true"] {
-  color: #f457ae;
+  color: var(--accent-pink);
 }
 
 .card-actions a, .calendar-actions a, .calendar-actions button {
@@ -504,5 +504,84 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
   text-decoration: none;
 }
 .card-actions a:hover, .calendar-actions a:hover {
-  background: #f6d8e8;
+  background: var(--accent-pink);
 }
+
+/* Content is visible by default; GSAP owns only initialized animations. */
+.hero { margin-bottom: 28px; }
+.hero h1 {
+  max-width: none;
+  font-size: clamp(38px, 4.8vw, 68px);
+  font-weight: 900;
+}
+.hero-stage { display: flow-root; }
+.hero-line { display: block; overflow: hidden; padding-bottom: .08em; }
+.hero-line > span { display: block; }
+.hero-copy { transform-origin: left center; }
+.hero-starburst { pointer-events: none; }
+.opportunity-feed { min-width: 0; }
+
+.opportunity-marquee {
+  overflow: hidden;
+  width: 100%;
+  contain: inline-size;
+  margin: 0 0 46px;
+  padding: 16px 0;
+  border-block: 1px solid var(--accent-pink);
+  background: var(--background);
+  color: var(--paper);
+  user-select: none;
+  pointer-events: none;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: opportunity-marquee 32s linear infinite;
+}
+.marquee-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100vw;
+  font: 400 clamp(17px, 2vw, 27px)/1.2 "Archivo Black", "DM Sans", sans-serif;
+}
+.marquee-group > span { display: flex; align-items: center; white-space: nowrap; }
+.marquee-separator {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-inline: 24px;
+  font-size: 0;
+  background: var(--accent-pink);
+  clip-path: polygon(44% 0, 56% 0, 56% 35%, 81% 10%, 90% 19%, 65% 44%, 100% 44%, 100% 56%, 65% 56%, 90% 81%, 81% 90%, 56% 65%, 56% 100%, 44% 100%, 44% 65%, 19% 90%, 10% 81%, 35% 56%, 0 56%, 0 44%, 35% 44%, 10% 19%, 19% 10%, 44% 35%);
+}
+@keyframes opportunity-marquee { to { transform: translateX(-50%); } }
+
+.opportunity-card { transition: background-color .18s, translate .18s; }
+.opportunity-card:hover { transform: none; translate: 0 -3px; }
+.card-actions a, .calendar-actions a { gap: 8px; color: var(--ink); }
+.cta-arrow { display: inline-block; transition: transform .18s ease; }
+a:is(:hover, :focus-visible) .cta-arrow { transform: translate(2px, -2px); }
+.opportunity-card:focus-within { outline: none; }
+.card-open:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -5px;
+}
+
+@media (max-width: 640px) {
+  .hero h1 { font-size: clamp(25px, 7vw, 44px); }
+  .opportunity-marquee { padding-block: 12px; margin-bottom: 30px; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .card-actions, .calendar-actions { gap: 10px; }
+  .card-actions a, .calendar-actions a { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-track { animation: none; transform: none; }
+  .opportunity-card, .cta-arrow { transition: none; }
+  .opportunity-card:hover { translate: none; }
+  a:is(:hover, :focus-visible) .cta-arrow { transform: none; }
+}
+
