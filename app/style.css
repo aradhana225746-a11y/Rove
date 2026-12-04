@@ -324,3 +324,21 @@ dialog::backdrop { background: #20291db0; }
 dialog { background: var(--paper); }
 
 .opportunity-card .card-announcement { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+
+/* Application tools retain the lightweight editorial layout. */
+.countdown { display:inline-block; color:var(--green); font-size:12px; line-height:1.4; }
+.opportunity-card .countdown { margin-top:5px; }
+.countdown.urgent { color:#924d37; font-weight:600; }
+.tracker-filters { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+.tracker-filters button { font-size:12px; min-height:34px; }
+.tracker-filters button[aria-pressed="true"] { border-color:var(--green); color:var(--green); background:#eef3e9; }
+.application-controls, .eligibility-breakdown { border-top:1px solid var(--line); margin-top:16px; padding-top:12px; }
+.application-controls label { display:flex; flex-direction:column; gap:6px; }
+.calendar-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }
+.calendar-actions a { color:var(--green); font-size:13px; }
+.criterion { display:flex; justify-content:space-between; gap:10px; align-items:start; padding:9px 0; border-bottom:1px solid var(--line); font-size:12px; }
+.criterion > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.criterion > div span { color:var(--muted); }
+.criterion-state { flex-shrink:0; color:var(--muted); }
+.criterion-state.match { color:var(--green); }
+.criterion-state.conflict { color:#924d37; }

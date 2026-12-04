@@ -1,31 +1,44 @@
 "use client";
 import { useEffect,useRef,useState } from "react";
+import {applicationStages,cleanTracker,deadlineCountdown,calendarEvent} from "../lib/application.mjs";
 import {formatDate,formatDeadline,formatInlineDates} from "../lib/dates.mjs";
 import { categories, levels, disciplines, fundingOptions, emptyProfile, cleanProfile, countryCodes, countryName } from "../lib/profile.mjs";
 type View="for-you"|"explore"|"closing"|"new"|"saved";
 type Profile=ReturnType<typeof cleanProfile>;
-type Opportunity={id:string;title:string;organisation:string;category:string;cycle:string;country:string|null;location_label:string|null;funding:string|null;deadline:string|null;deadline_label:string|null;deadline_date:string|null;first_seen:string|null;announced_date:string|null;apply_url:string|null;source_url:string;last_checked:string;status:string;eligibility:string|null;summary:string|null;matched_criteria:number;unknown_criteria:number;relevance:number};
-const KEY="opportunity-radar.profile.v1",SAVED_KEY="opportunity-radar.saved.v1";
+type Criterion={key:string;label:string;profileValue:string|null;requirement:string|null;state:string};
+type Opportunity={eligibility_breakdown:Criterion[];id:string;title:string;organisation:string;category:string;cycle:string;country:string|null;location_label:string|null;funding:string|null;deadline:string|null;deadline_label:string|null;deadline_date:string|null;first_seen:string|null;announced_date:string|null;apply_url:string|null;source_url:string;last_checked:string;status:string;eligibility:string|null;summary:string|null;matched_criteria:number;unknown_criteria:number;relevance:number};
+const KEY="opportunity-radar.profile.v1",SAVED_KEY="opportunity-radar.saved.v1",TRACKER_KEY="opportunity-radar.tracker.v1";
 const views:[View,string][]=[["for-you","For you"],["explore","Explore all"],["closing","Closing soon"],["new","Newly added"],["saved","Saved"]];
 const countries=countryCodes.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name));
 export default function Home(){
   const [ready,setReady]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[draft,setDraft]=useState<Profile>(emptyProfile),[edit,setEdit]=useState(false),[view,setView]=useState<View>("explore"),[demo,setDemo]=useState(false),[items,setItems]=useState<Opportunity[]>([]),[more,setMore]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[storageError,setStorageError]=useState("");
-  const [saved,setSaved]=useState<string[]>([]),[search,setSearch]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[retry,setRetry]=useState(0);
+  const [tracker,setTracker]=useState<Record<string,string>>({}),[stageFilter,setStageFilter]=useState(""),[clock,setClock]=useState(()=>new Date().toISOString());
+  const saved=Object.keys(tracker);
+  const stageFor=(id:string)=>Object.hasOwn(tracker,id)?tracker[id]:"";
+  useEffect(()=>{const timer=setInterval(()=>setClock(new Date().toISOString()),60000);return ()=>clearInterval(timer);},[]);
+  const [search,setSearch]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[retry,setRetry]=useState(0);
   const dialog=useRef<HTMLDialogElement>(null);
   const [detail,setDetail]=useState<Opportunity|null>(null);
   useEffect(()=>{if(detail)dialog.current?.showModal();},[detail]);
   const active=useRef<AbortController|null>(null),offset=useRef(0);
   const all=view==="explore"||view==="saved"||!profile;
-  useEffect(()=>{try{const value=localStorage.getItem(KEY);if(value){const p=cleanProfile(JSON.parse(value));setProfile(p);setDraft(p);}else{setView("explore");}const bookmarks=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");if(Array.isArray(bookmarks))setSaved([...new Set<string>(bookmarks.filter((x:unknown):x is string=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)))].slice(0,200));}catch{setView("explore");}setReady(true);},[]);
-  const savedFilter=view==="saved"?JSON.stringify(saved):"[]";
+  useEffect(()=>{try{const value=localStorage.getItem(KEY);if(value){const p=cleanProfile(JSON.parse(value));setProfile(p);setDraft(p);}else{setView("explore");}const bookmarks=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");const stored=localStorage.getItem(TRACKER_KEY);setTracker(cleanTracker(stored?JSON.parse(stored):null,stored?[]:bookmarks));}catch{setView("explore");}setReady(true);},[]);
+  const savedFilter=view==="saved"?JSON.stringify(saved.filter(id=>!stageFilter||tracker[id]===stageFilter)):"[]";
   const requestKey=JSON.stringify({profile,view,query,category,demo,savedFilter,retry,edit,ready});
   async function fetchPage(reset:boolean,controller:AbortController){
     setLoading(true);setError("");
     try{const r=await fetch("/api/opportunities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({profile,all,view,demo,query,category,saved:JSON.parse(savedFilter),offset:reset?0:offset.current}),signal:controller.signal});if(!r.ok)throw Error();const d=await r.json();if(controller.signal.aborted)return;offset.current=(reset?0:offset.current)+d.items.length;setItems(old=>reset?d.items:[...old,...d.items.filter((x:Opportunity)=>!old.some(o=>o.id===x.id))]);setMore(d.hasMore);}catch{if(!controller.signal.aborted)setError("Unable to load opportunities.");}finally{if(!controller.signal.aborted)setLoading(false);}
   }
   useEffect(()=>{active.current?.abort();if(!ready||edit)return;const controller=new AbortController();active.current=controller;offset.current=0;setItems([]);setMore(false);void fetchPage(true,controller);return ()=>controller.abort();},[requestKey]);
-  function chooseView(v:View){setView(v);setSearch("");setQuery("");setCategory("");}
-  function toggleSaved(id:string){const next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];if(next.length>200){setStorageError("Maximum 200 saved opportunities.");return;}setSaved(next);try{localStorage.setItem(SAVED_KEY,JSON.stringify(next));setStorageError("");}catch{setStorageError("Bookmarks cannot be saved in this browser.");}}
+  function chooseView(v:View){setView(v);setStageFilter("");setSearch("");setQuery("");setCategory("");}
+  function updateStage(id:string,stage:string){
+    const next={...tracker};if(stage)next[id]=stage;else delete next[id];
+    if(Object.keys(next).length>200){setStorageError("Maximum 200 tracked opportunities.");return;}
+    setTracker(next);try{localStorage.setItem(TRACKER_KEY,JSON.stringify(next));setStorageError("");}catch{setStorageError("Tracker could not be saved in this browser.");}
+  }
+  function toggleSaved(id:string){updateStage(id,saved.includes(id)?"":"Saved");}
+  function exportCalendar(o:Opportunity){const event=calendarEvent(o,clock);if(!event)return;const url=URL.createObjectURL(new Blob([event.ics],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="opportunity-"+o.id+".ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function countdown(o:Opportunity){const c=deadlineCountdown(o,clock);return c?<span className={"countdown"+(c.urgent?" urgent":"")}>{c.label}</span>:null;}
   function change(key:keyof Profile,value:string|string[]){setDraft(p=>({...p,[key]:value}));}
   function save(e:React.FormEvent){e.preventDefault();const p=cleanProfile(draft);try{localStorage.setItem(KEY,JSON.stringify(p));setStorageError("");}catch{setStorageError("Profile cannot be saved in this browser.");}setProfile(p);setDraft(p);setEdit(false);chooseView("for-you");}
   function loadMore(){if(loading||!more)return;active.current?.abort();const controller=new AbortController();active.current=controller;void fetchPage(false,controller);}
@@ -101,8 +114,8 @@ export default function Home(){
     </form>
   </section>:<section aria-labelledby="feed-heading">
     {view==="saved"&&<div className="page-intro">
-      <h1 id="feed-heading">Saved opportunities</h1>
-      <p>Revisit listings you’ve bookmarked and check their application deadlines.</p>
+      <h1 id="feed-heading">Application tracker</h1>
+      <p>Track your applications from saved to decision. Progress stays in this browser.</p>
     </div>}
     <div className={view==="saved"?"feed-title saved-controls":"feed-title"}>
       {view!=="saved"&&<div>
@@ -116,6 +129,7 @@ export default function Home(){
     {view!=="saved"&&<nav className="feed-nav" aria-label="Feed views">
       {views.filter(([id])=>id!=="saved").map(([id,label])=><button key={id} type="button" aria-pressed={view===id} disabled={id==="for-you"&&!profile} onClick={()=>chooseView(id)}>{label}</button>)}
     </nav>}
+    {view==="saved"&&<div className="tracker-filters" aria-label="Application stages">{["",...applicationStages].map(stage=><button type="button" key={stage} className="secondary" aria-pressed={stageFilter===stage} onClick={()=>setStageFilter(stage)}>{stage||"All"} ({saved.filter(id=>!stage||tracker[id]===stage).length})</button>)}</div>}
     <form className="toolbar" onSubmit={e=>{e.preventDefault();setQuery(search.trim());}}><input aria-label="Search opportunities" placeholder="Search opportunities, organisations, keywords…" maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Filter by category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select><button type="submit">Search</button></form>
     <div className="result-line"><span aria-live="polite">{loading&&!items.length?"Loading…":items.length+" opportunities"+(more?" loaded":"")}{query?" for “"+query+"”":""}</span>{(query||category)&&<button type="button" className="text-button" onClick={()=>{setSearch("");setQuery("");setCategory("");}}>Clear filters</button>}</div>
     {demo&&<p className="muted">Demo listings are synthetic examples.</p>}
@@ -125,10 +139,11 @@ export default function Home(){
       {view==="saved"&&!saved.length&&<button type="button" onClick={openDiscover}>Discover opportunities</button>}
     </div>}
     <div className="cards">{items.map(o=><article className="opportunity-card" key={o.id}>
-      <div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>toggleSaved(o.id)}>{saved.includes(o.id)?"Saved":"Save"}</button></div>
+      <div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(stageFor(o.id)&&stageFor(o.id)!=="Saved"?"Manage application ":saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>stageFor(o.id)&&stageFor(o.id)!=="Saved"?setDetail(o):toggleSaved(o.id)}>{stageFor(o.id)||"Save"}</button></div>
       <h3><button className="card-open" aria-haspopup="dialog" onClick={()=>setDetail(o)}>{o.title}</button></h3>
       <div className="org">{o.organisation}</div>
       <p className="card-date">Deadline · {formatDeadline(o)}</p>
+      {countdown(o)}
       <p className="card-announcement">Announced · {formatDate(o.announced_date)||"Not confirmed"}</p>
     </article>)}</div>
     <dialog ref={dialog} aria-labelledby="detail-title" onClose={()=>setDetail(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
@@ -136,7 +151,7 @@ export default function Home(){
         <button className="secondary close-detail" onClick={()=>dialog.current?.close()} autoFocus>Close</button>
         <p className="category">{detail.category}</p><h2 id="detail-title">{detail.title}</h2>
         <p>{detail.organisation}</p><p className="muted">{detail.location_label||(detail.country?countryName(detail.country):"Location unspecified")}</p>
-        {!all&&profile&&<p className="muted">{detail.matched_criteria>0?`${detail.matched_criteria} stated profile criteria match`:detail.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{detail.unknown_criteria>0?` · ${detail.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{formatInlineDates(detail.summary)}</p><div className="meta"><span className={"status "+detail.status}>{detail.status==="unknown"?"Unconfirmed":detail.status}</span><span>{detail.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{formatDeadline(detail,true)}</strong></div><div className="deadline"><span>Announced</span><strong>{formatDate(detail.announced_date)||"Not confirmed by source"}</strong></div><section><h3>Eligibility</h3><p>{formatInlineDates(detail.eligibility)||"Check eligibility at the official source."}</p><p className="muted">Source checked: {formatDate(detail.last_checked)||"Unknown"}{detail.first_seen?" · Discovered "+formatDate(detail.first_seen):""}</p></section>{!demo&&<div className="card-actions">{detail.apply_url&&detail.status==="open"&&<a href={detail.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}<a href={detail.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a></div>}
+        {!all&&profile&&<p className="muted">{detail.matched_criteria>0?`${detail.matched_criteria} stated profile criteria match`:detail.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{detail.unknown_criteria>0?` · ${detail.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{formatInlineDates(detail.summary)}</p><div className="meta"><span className={"status "+detail.status}>{detail.status==="unknown"?"Unconfirmed":detail.status}</span><span>{detail.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{formatDeadline(detail,true)}</strong>{countdown(detail)}</div><div className="deadline"><span>Announced</span><strong>{formatDate(detail.announced_date)||"Not confirmed by source"}</strong></div><section className="application-controls"><h3>Your application</h3><label>Progress<select aria-label="Application progress" value={stageFor(detail.id)} onChange={e=>updateStage(detail.id,e.target.value)}><option value="">Not tracked</option>{applicationStages.map(stage=><option key={stage}>{stage}</option>)}</select></label>{calendarEvent(detail,clock)&&!demo&&<div className="calendar-actions"><button className="secondary" type="button" onClick={()=>exportCalendar(detail)}>Download calendar event</button><a href={calendarEvent(detail,clock)?.google} target="_blank" rel="noopener noreferrer">Google Calendar ↗</a></div>}<p className="muted">Progress is saved on this device. Calendar events use the official deadline, not an invented time.</p></section><section><h3>Eligibility</h3><p>{formatInlineDates(detail.eligibility)||"Check eligibility at the official source."}</p><div className="eligibility-breakdown"><h3>Profile match</h3>{!profile&&<p className="muted">Add your academic profile to compare the recorded criteria.</p>}<div className="criteria-list">{detail.eligibility_breakdown?.map(c=><div key={c.key} className="criterion"><div><strong>{c.label}</strong><span>{c.requirement?"Listed: "+c.requirement:"Requirement not confirmed"}</span>{c.profileValue&&<span>Your profile: {c.profileValue}</span>}</div><span className={"criterion-state "+c.state}>{({match:"Matches",conflict:"Does not match",unknown:"Unconfirmed",profile_missing:"Profile needed"} as Record<string,string>)[c.state]}</span></div>)}</div><p className="muted">These are recorded criteria only, not a complete eligibility decision. Check the official requirements.</p></div><p className="muted">Source checked: {formatDate(detail.last_checked)||"Unknown"}{detail.first_seen?" · Discovered "+formatDate(detail.first_seen):""}</p></section>{!demo&&<div className="card-actions">{detail.apply_url&&detail.status==="open"&&<a href={detail.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}<a href={detail.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a></div>}
       </div>}
     </dialog>
     {loading&&<p role="status">Loading opportunities…</p>}{more&&<button disabled={loading} onClick={loadMore}>Load more</button>}</section>}

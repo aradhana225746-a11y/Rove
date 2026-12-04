@@ -124,3 +124,7 @@ Tests cover profile filtering, stale/expired records, source allowlists, dedupli
 The pull-based deployment checks GitHub every five minutes. It deploys only the current main commit with a successful CI push run. The repository is public, so both GitHub API reads and Git fetch use anonymous access; no deployment token or inbound port is needed.
 
 The deploy script stages the commit, installs locked dependencies, runs tests and builds before switching the running application. It preserves `.env` and `data/`, coordinates with the discovery lock, checks the local web page and API after restarting, and attempts code/build rollback on failed health checks. It does not roll back database schema changes: changes requiring irreversible migrations must be deployed separately. Failed CI, API access errors, a dirty checkout or running discovery defer deployment. Review `data/deploy.log` for outcomes. If the repository becomes private again, anonymous deployment will stop safely.
+
+### Application tools
+
+The Saved tab includes a browser-local application tracker (Saved, Applying, Applied, Accepted, Rejected). Existing bookmarks migrate automatically. Deadline countdowns use Indian calendar days and label unknown times/status conservatively. Exact deadlines export to Google Calendar or .ics as a one-minute marker starting at the deadline; date-only deadlines export as all-day entries. The eligibility breakdown compares only recorded structured constraints, not full official eligibility. No account or additional service is required.
