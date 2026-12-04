@@ -322,3 +322,5 @@ dialog::backdrop { background: #20291db0; }
 .detail-content h2 { font-size: 36px; }
 .toolbar button[type="submit"] { background: #a44934; border-color: #a44934; }
 dialog { background: var(--paper); }
+
+.opportunity-card .card-announcement { margin: 4px 0 0; color: var(--muted); font-size: 11px; }

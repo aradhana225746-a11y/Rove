@@ -1,9 +1,10 @@
 "use client";
 import { useEffect,useRef,useState } from "react";
+import {formatDate,formatDeadline,formatInlineDates} from "../lib/dates.mjs";
 import { categories, levels, disciplines, fundingOptions, emptyProfile, cleanProfile, countryCodes, countryName } from "../lib/profile.mjs";
 type View="for-you"|"explore"|"closing"|"new"|"saved";
 type Profile=ReturnType<typeof cleanProfile>;
-type Opportunity={id:string;title:string;organisation:string;category:string;cycle:string;country:string|null;location_label:string|null;funding:string|null;deadline:string|null;deadline_label:string|null;deadline_date:string|null;first_seen:string|null;apply_url:string|null;source_url:string;last_checked:string;status:string;eligibility:string|null;summary:string|null;matched_criteria:number;unknown_criteria:number;relevance:number};
+type Opportunity={id:string;title:string;organisation:string;category:string;cycle:string;country:string|null;location_label:string|null;funding:string|null;deadline:string|null;deadline_label:string|null;deadline_date:string|null;first_seen:string|null;announced_date:string|null;apply_url:string|null;source_url:string;last_checked:string;status:string;eligibility:string|null;summary:string|null;matched_criteria:number;unknown_criteria:number;relevance:number};
 const KEY="opportunity-radar.profile.v1",SAVED_KEY="opportunity-radar.saved.v1";
 const views:[View,string][]=[["for-you","For you"],["explore","Explore all"],["closing","Closing soon"],["new","Newly added"],["saved","Saved"]];
 const countries=countryCodes.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name));
@@ -127,14 +128,15 @@ export default function Home(){
       <div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>toggleSaved(o.id)}>{saved.includes(o.id)?"Saved":"Save"}</button></div>
       <h3><button className="card-open" aria-haspopup="dialog" onClick={()=>setDetail(o)}>{o.title}</button></h3>
       <div className="org">{o.organisation}</div>
-      <p className="card-date">Deadline · {o.deadline?new Date(o.deadline).toLocaleDateString():o.deadline_label||o.deadline_date||"Not specified"}</p>
+      <p className="card-date">Deadline · {formatDeadline(o)}</p>
+      <p className="card-announcement">Announced · {formatDate(o.announced_date)||"Not confirmed"}</p>
     </article>)}</div>
     <dialog ref={dialog} aria-labelledby="detail-title" onClose={()=>setDetail(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
       {detail&&<div className="detail-content">
         <button className="secondary close-detail" onClick={()=>dialog.current?.close()} autoFocus>Close</button>
         <p className="category">{detail.category}</p><h2 id="detail-title">{detail.title}</h2>
         <p>{detail.organisation}</p><p className="muted">{detail.location_label||(detail.country?countryName(detail.country):"Location unspecified")}</p>
-        {!all&&profile&&<p className="muted">{detail.matched_criteria>0?`${detail.matched_criteria} stated profile criteria match`:detail.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{detail.unknown_criteria>0?` · ${detail.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{detail.summary}</p><div className="meta"><span className={"status "+detail.status}>{detail.status==="unknown"?"Unconfirmed":detail.status}</span><span>{detail.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{detail.deadline?new Date(detail.deadline).toLocaleString():detail.deadline_label||detail.deadline_date||"Not specified"}</strong></div><section><h3>Eligibility</h3><p>{detail.eligibility||"Check eligibility at the official source."}</p><p className="muted">Source checked: {detail.last_checked.slice(0,10)}{detail.first_seen?" · Discovered "+detail.first_seen.slice(0,10):""}</p></section>{!demo&&<div className="card-actions">{detail.apply_url&&detail.status==="open"&&<a href={detail.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}<a href={detail.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a></div>}
+        {!all&&profile&&<p className="muted">{detail.matched_criteria>0?`${detail.matched_criteria} stated profile criteria match`:detail.relevance>0?"Relevant to your preferences":"Eligibility details unconfirmed"}{detail.unknown_criteria>0?` · ${detail.unknown_criteria} profile criteria unspecified`:""} — check full requirements.</p>}<p>{formatInlineDates(detail.summary)}</p><div className="meta"><span className={"status "+detail.status}>{detail.status==="unknown"?"Unconfirmed":detail.status}</span><span>{detail.funding||"Funding unspecified"}</span></div><div className="deadline"><span>Application deadline</span><strong>{formatDeadline(detail,true)}</strong></div><div className="deadline"><span>Announced</span><strong>{formatDate(detail.announced_date)||"Not confirmed by source"}</strong></div><section><h3>Eligibility</h3><p>{formatInlineDates(detail.eligibility)||"Check eligibility at the official source."}</p><p className="muted">Source checked: {formatDate(detail.last_checked)||"Unknown"}{detail.first_seen?" · Discovered "+formatDate(detail.first_seen):""}</p></section>{!demo&&<div className="card-actions">{detail.apply_url&&detail.status==="open"&&<a href={detail.apply_url} target="_blank" rel="noopener noreferrer">Apply</a>}<a href={detail.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a></div>}
       </div>}
     </dialog>
     {loading&&<p role="status">Loading opportunities…</p>}{more&&<button disabled={loading} onClick={loadMore}>Load more</button>}</section>}

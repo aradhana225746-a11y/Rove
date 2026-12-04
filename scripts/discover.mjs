@@ -1,3 +1,4 @@
+import {announcementDate} from "../lib/announcement.mjs";
 import {tidyQueue,expireRecords,dataHealth} from "../lib/maintenance.mjs";
 import {extractOlostep} from "../lib/olostep.mjs";
 import {ingestCorners} from "../lib/corners.mjs";
@@ -40,6 +41,8 @@ try{
  if(!validSource(url,hosts)){report.unapproved++;continue;}
  try{
  const page=await readPage(url,hosts);report.checked++;
+ // Fill missing publication metadata without changing reviewed records or spending extraction credits.
+ for(const r of db.prepare("SELECT id,title,cycle FROM opportunities WHERE source_url=? AND demo=0 AND announced_date IS NULL").all(page.url)){const d=announcementDate(page,r,now);if(d)db.prepare("UPDATE opportunities SET announced_date=? WHERE id=? AND announced_date IS NULL").run(d,r.id);}
  const kind=s.kind||sources.find(x=>canonical(x.url)===url)?.kind;
  const digest=contentHash(kind?"parser-v4:"+page.html:provider+"-v2:"+JSON.stringify(pageInput(page)));
  const known=db.prepare("SELECT content_hash,result FROM processed_urls WHERE url=?").get(url);
@@ -59,7 +62,7 @@ try{
  report.extractions++;
  }
  if(!records.length&&kind){report.errors++;console.warn("Known page parser found no records:",new URL(url).hostname);continue;}
- for(const record of records)if(saveOpportunity(db,record,page.url,now))report.saved++;
+ for(const record of records)if(saveOpportunity(db,{...record,announced_date:announcementDate(page,record,now)},page.url,now))report.saved++;
  finishCandidate(db,url);
  db.prepare("INSERT INTO processed_urls(url,content_hash,checked_at,result) VALUES(?,?,?,'processed') ON CONFLICT(url) DO UPDATE SET content_hash=excluded.content_hash,checked_at=excluded.checked_at,result=excluded.result").run(url,digest,now);
  }catch(e){report.errors++;deferCandidate(db,url,now,(s.attempts||0)+1);console.warn("Source check failed:",new URL(url).hostname,e.message);}
