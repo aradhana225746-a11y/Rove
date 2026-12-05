@@ -1,3 +1,4 @@
+import {verifyPendingSources} from "../lib/source-review.mjs";
 import {announcementDate} from "../lib/announcement.mjs";
 import {tidyQueue,expireRecords,dataHealth} from "../lib/maintenance.mjs";
 import {extractOlostep} from "../lib/olostep.mjs";
@@ -16,7 +17,6 @@ try{
  const seed=db.prepare("INSERT OR IGNORE INTO sources(host,organisation) VALUES(?,?)");for(const [host,org] of Object.entries(trusted))seed.run(host,org);
  initDiscovery(db);
  report.startedAt=now;
- const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
  const candidates=new Map(sources.map(s=>[s.url,s]));
  const provider=process.env.RADAR_EXTRACTION_PROVIDER||"olostep";
  const hasLLM=provider==="olostep"?Boolean(process.env.OLOSTEP_API_KEY):provider==="api"&&Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
@@ -33,6 +33,8 @@ try{
  const corners=await ingestCorners(db,now);
  report.cornersArticles=corners.articles;report.cornersLinks=corners.links;report.cornersQueued=corners.queued;report.errors+=corners.errors;
  report.retiredLeads=tidyQueue(db,now);
+ report.sourceReview=await verifyPendingSources(db,now);
+ const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
  if(hasLLM)for(const r of nextCandidates(db,now,20))if(!candidates.has(r.url))candidates.set(r.url,{url:r.url,attempts:r.attempts});
  // Retain known approved pages from prior runs so changes are revisited.
  for(const r of db.prepare("SELECT source_url FROM opportunities WHERE demo=0 AND source_valid=1 AND board_key IS NULL AND status!='closed' GROUP BY source_url ORDER BY min(last_checked),source_url LIMIT 50").all())if(!candidates.has(r.source_url))candidates.set(r.source_url,{url:r.source_url});
