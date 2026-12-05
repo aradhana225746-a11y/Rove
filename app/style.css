@@ -643,7 +643,9 @@ html { scroll-padding-top: calc(var(--opening-nav-height) + 12px); }
   line-height: .96;
   transform-origin: center center;
 }
-.hero-wordmark .hero-line { overflow: visible; padding-bottom: .06em; }
+.hero-wordmark .hero-line { display: flex; overflow: visible; padding-bottom: .06em; }
+.hero-wordmark .hero-letter { display: inline-block; letter-spacing: -.065em; will-change: transform; }
+.hero.hero-wordmark { z-index: 2; pointer-events: none; }
 
 .page-intro h1, .page-intro p { max-width: min(72%, 48ch); }
 
@@ -689,4 +691,7 @@ html { scroll-padding-top: calc(var(--opening-nav-height) + 12px); }
   .hero.hero-wordmark { height: auto; min-height: clamp(180px, 30svh, 340px); }
   .hero-wordmark h1 { font-size: min(28cqw, 26svh); }
 
+  .hero-wordmark h1 { animation: wordmark-appear .18s ease-out both; }
+
 }
+@keyframes wordmark-appear { from { opacity: .7; } to { opacity: 1; } }

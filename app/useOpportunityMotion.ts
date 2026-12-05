@@ -18,15 +18,16 @@ export function useOpportunityMotion(
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
 
-    // Grow against native scroll, then retain the maximum scale as the hero exits.
-    // The feed follows the hero in normal flow, so it enters below the
-    // expanding wordmark without pinning, intercepting touch, or fading text.
+    // The hero briefly stays in place while the feed scrolls beneath it.
+    // Separating the letters opens the center without covering feed controls.
     if (view === "discover") {
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const stage = element.querySelector<HTMLElement>(".hero-stage");
-        const heading = stage?.querySelector<HTMLElement>("h1");
+        const hero = stage?.querySelector<HTMLElement>(".hero-wordmark");
+        const heading = hero?.querySelector<HTMLElement>("h1");
         const nav = element.querySelector<HTMLElement>(".site-header");
-        if (!stage || !heading) return;
+        if (!stage || !hero || !heading) return;
+        const letters = heading.querySelectorAll<HTMLElement>(".hero-letter");
 
         const fitWordmark = () => {
           heading.style.fontSize = "100px";
@@ -41,21 +42,23 @@ export function useOpportunityMotion(
         const timeline = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
-            trigger: stage,
+            trigger: hero,
             start: () => "top " + (nav?.offsetHeight || 0) + "px",
-            end: () => "+=" + stage.clientHeight * 0.55,
-            scrub: true,
+            end: () => "+=" + window.innerHeight * (window.innerWidth < 640 ? 0.75 : 0.9),
+            pin: true,
+            pinSpacing: false,
+            scrub: 0.25,
             invalidateOnRefresh: true,
             onRefreshInit: fitWordmark,
           },
         });
-        timeline.fromTo(heading, {
-          scale: 1, y: 0, transformOrigin: "center center",
-        }, {
-          scale: 1.48,
-          y: () => stage.clientHeight * 0.39,
-          duration: 1,
-          ease: "sine.inOut",
+        timeline.fromTo(heading, { scale: 1, transformOrigin: "center center" }, {
+          scale: 2.7, duration: 1,
+        }, 0);
+        letters.forEach((letter, index) => {
+          const side = index < 2 ? -1 : 1;
+          const distance = [0.45, 0.68, 0.62, 0.48, 0.45][index];
+          timeline.to(letter, { x: () => side * distance * window.innerWidth, duration: 1 }, 0);
         });
         return () => { heading.style.removeProperty("font-size"); };
       }, element);

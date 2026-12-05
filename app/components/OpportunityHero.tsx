@@ -4,7 +4,11 @@ export function OpportunityHero() {
       <div className="hero hero-wordmark">
         <div className="hero-copy">
           <h1 aria-label="ROVE.">
-            <span className="hero-line" aria-hidden="true"><span>ROVE.</span></span>
+            <span className="hero-line" aria-hidden="true">
+              {["R", "O", "V", "E", "."].map((letter, index) =>
+                <span className="hero-letter" key={index}>{letter}</span>
+              )}
+            </span>
           </h1>
         </div>
       </div>
