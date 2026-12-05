@@ -144,11 +144,18 @@ export default function Home(){
     </div>}
     <div className="cards">{visibleItems.map(o=>{const announced=formatDate(o.announced_date);return <article className="opportunity-card" key={o.id}>
       <div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(stageFor(o.id)&&stageFor(o.id)!=="Saved"?"Manage application ":saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>stageFor(o.id)&&stageFor(o.id)!=="Saved"?setDetail(o):toggleSaved(o.id)}>{stageFor(o.id)||"Save"}</button></div>
-      <h3><button className="card-open" aria-haspopup="dialog" onClick={()=>setDetail(o)}>{o.title}</button></h3>
-      <div className="org">{o.organisation}</div>
-      <p className="card-date">Deadline | {formatDeadline(o)}</p>
-      {countdown(o)}
-      {announced&&<p className="card-announcement">announced on {announced.toLowerCase()}</p>}
+      <div className="card-heading">
+        <h3><button className="card-open" aria-haspopup="dialog" onClick={()=>setDetail(o)}>{o.title}</button></h3>
+        <div className="org">{o.organisation}</div>
+      </div>
+      <div className="card-timing">
+        <div className="card-deadline">
+          <span className="card-deadline-label">Deadline</span>
+          <p className="card-date">{formatDeadline(o)}</p>
+        </div>
+        {countdown(o)}
+        {announced&&<p className="card-announcement">Announced {announced}</p>}
+      </div>
     </article>})}</div>
     <dialog ref={dialog} aria-labelledby="detail-title" onClose={()=>setDetail(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
       {detail&&<div className="detail-content">

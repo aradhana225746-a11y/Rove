@@ -642,3 +642,112 @@ html { scroll-padding-top: calc(var(--opening-nav-height) + 12px); }
   .hero-wordmark h1 { font-size: min(30vw, 40svh); }
 }
 
+
+/* Rove: a full-size opening that becomes a smaller, readable wordmark
+   while the feed enters the viewport through natural document scrolling. */
+.hero-stage { container-type: inline-size; }
+.hero.hero-wordmark { isolation: isolate; overflow: hidden; }
+.hero-wordmark .hero-copy { top: 0; max-width: none; flex: none; }
+.hero-wordmark h1 {
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  font-size: min(31cqw, 54svh);
+  line-height: .96;
+  transform-origin: center center;
+}
+.hero-wordmark .hero-line { overflow: visible; padding-bottom: .06em; }
+
+/* A small set of intentional, asymmetric accent shapes; never cover controls. */
+:root { --electric-blue: #547bff; --signal-yellow: #f3d84a; }
+.hero-wordmark::before,
+.hero-wordmark::after,
+.page-intro::after,
+.feed-title:not(.saved-controls)::after {
+  content: "";
+  pointer-events: none;
+  flex: none;
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0, 58% 27%, 82% 9%, 78% 37%, 100% 40%, 83% 54%, 99% 76%, 71% 73%, 74% 100%, 51% 81%, 30% 100%, 31% 72%, 3% 78%, 17% 54%, 0 40%, 26% 36%, 19% 9%, 43% 27%);
+}
+.hero-wordmark::before {
+  position: absolute;
+  z-index: -1;
+  width: clamp(34px, 6vw, 82px);
+  top: 11%;
+  left: 6%;
+  background: var(--purple);
+  rotate: -16deg;
+}
+.hero-wordmark::after {
+  position: absolute;
+  z-index: -1;
+  width: clamp(28px, 4vw, 58px);
+  bottom: 13%;
+  right: 5%;
+  background: var(--electric-blue);
+  rotate: 16deg;
+}
+.feed-title:not(.saved-controls)::after {
+  width: clamp(24px, 3vw, 40px);
+  margin: 5px 6px 0 4px;
+  background: var(--signal-yellow);
+  rotate: -12deg;
+}
+.page-intro::after {
+  position: absolute;
+  right: 7%;
+  top: 22%;
+  z-index: -1;
+  width: clamp(42px, 8vw, 100px);
+  background: var(--electric-blue);
+  rotate: 18deg;
+}
+.opportunity-feed > .page-intro::after { background: var(--signal-yellow); }
+.page-intro h1, .page-intro p { max-width: min(72%, 48ch); }
+
+/* A consistent editorial card rhythm: category/action, title/organisation,
+   then one anchored timing block. Full titles stay visible. */
+.cards { gap: clamp(12px, 1.5vw, 22px); align-items: stretch; }
+.opportunity-card {
+  gap: 0;
+  min-height: 240px;
+  padding: clamp(17px, 1.8vw, 25px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+}
+.card-top { min-height: 44px; align-items: center; gap: 8px; margin-bottom: 8px; }
+.opportunity-card .category { font-size: 11px; line-height: 1.4; letter-spacing: .055em; text-transform: uppercase; }
+.opportunity-card .bookmark { margin: 0 -5px 0 0; font-size: 12px; min-height: 44px; padding-inline: 9px; }
+.card-heading { min-width: 0; padding-bottom: 20px; }
+.opportunity-card h3 {
+  margin: 0 0 7px;
+  font-size: clamp(17px, 1.45vw, 20px);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.opportunity-card .org { margin: 0; padding: 0; font-size: 13px; line-height: 1.45; color: #494449; }
+.card-timing {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px dashed #8c868c;
+}
+.card-deadline { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; }
+.card-deadline-label { color: #494449; font: 400 11px/1.4 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .03em; }
+.opportunity-card p.card-date { border: 0; padding: 0; margin: 0; color: #1d1a1d; font-size: 12px; font-weight: 500; text-align: left; }
+.opportunity-card .countdown { margin: 0; font-size: 12px; line-height: 1.4; color: #454045; }
+.opportunity-card .countdown.urgent { color: #7d164c; font-weight: 700; }
+.opportunity-card p.card-announcement { margin: 0; color: #555055; font-size: 11px; line-height: 1.45; }
+@media (max-width: 640px) {
+  .opportunity-card { min-height: 0; }
+  .card-heading { padding-bottom: 15px; }
+  .hero-wordmark::before { top: 16%; }
+  .hero-wordmark::after { bottom: 18%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero.hero-wordmark { height: auto; min-height: clamp(180px, 30svh, 340px); }
+  .hero-wordmark h1 { font-size: min(28cqw, 26svh); }
+  .hero-wordmark::before, .hero-wordmark::after { display: none; }
+}
