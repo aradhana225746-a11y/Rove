@@ -1,3 +1,4 @@
+import {ingestIEEE} from "../lib/ieee.mjs";
 import {verifyPendingSources} from "../lib/source-review.mjs";
 import {announcementDate} from "../lib/announcement.mjs";
 import {tidyQueue,expireRecords,dataHealth} from "../lib/maintenance.mjs";
@@ -32,6 +33,8 @@ try{
  }
  const corners=await ingestCorners(db,now);
  report.cornersArticles=corners.articles;report.cornersLinks=corners.links;report.cornersQueued=corners.queued;report.errors+=corners.errors;
+ report.ieee=await ingestIEEE(db,now);
+ report.errors+=report.ieee.errors;
  report.retiredLeads=tidyQueue(db,now);
  report.sourceReview=await verifyPendingSources(db,now);
  const hosts=db.prepare("SELECT host FROM sources WHERE enabled=1").all().map(r=>r.host);
