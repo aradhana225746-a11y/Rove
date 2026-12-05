@@ -6,7 +6,11 @@ root=$PWD
 mkdir -p data
 exec 8>data/deploy.lock
 flock -n 8 || exit 0
+remote_head=$(git ls-remote https://github.com/aradhana225746-a11y/opportunity-radar.git refs/heads/main | cut -f1)
+[ -n "$remote_head" ] || { echo "Could not resolve main"; exit 1; }
+[ "$(cat data/deployed-sha 2>/dev/null || true)" != "$remote_head" ] || exit 0
 sha=$(/usr/bin/node scripts/deploy-check.mjs)
+[ "$sha" = pending ] || [ "$sha" = "$remote_head" ] || { echo "Main changed; deployment deferred"; exit 0; }
 [ "$sha" != pending ] || { echo "CI not yet green"; exit 0; }
 [ -z "$(git status --porcelain)" ] || { echo "Deployment skipped: working tree has changes"; exit 1; }
 [ "$(cat data/deployed-sha 2>/dev/null || true)" != "$sha" ] || exit 0

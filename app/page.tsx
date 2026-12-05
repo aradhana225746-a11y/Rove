@@ -9,7 +9,9 @@ type View="for-you"|"explore"|"closing"|"new"|"saved";
 type Profile=ReturnType<typeof cleanProfile>;
 type Criterion={key:string;label:string;profileValue:string|null;requirement:string|null;state:string};
 type Opportunity={eligibility_breakdown:Criterion[];id:string;title:string;organisation:string;category:string;cycle:string;country:string|null;location_label:string|null;funding:string|null;deadline:string|null;deadline_label:string|null;deadline_date:string|null;first_seen:string|null;announced_date:string|null;apply_url:string|null;source_url:string;last_checked:string;status:string;eligibility:string|null;summary:string|null;matched_criteria:number;unknown_criteria:number;relevance:number};
-const KEY="opportunity-radar.profile.v1",SAVED_KEY="opportunity-radar.saved.v1",TRACKER_KEY="opportunity-radar.tracker.v1";
+const KEY="rove.profile.v1",SAVED_KEY="rove.saved.v1",TRACKER_KEY="rove.tracker.v1";
+// Preserve data from the previous brand on the same origin. Never overwrite newer storage.
+function migratedStorage(key:string){const current=localStorage.getItem(key);if(current!==null)return current;const previous=localStorage.getItem(key.replace(/^rove\./,"opportunity-radar."));if(previous!==null){try{localStorage.setItem(key,previous);}catch{}}return previous;}
 const views:[View,string][]=[["for-you","For you"],["explore","Explore all"],["closing","Closing soon"],["new","Newly added"],["saved","Saved"]];
 const countries=countryCodes.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name));
 export default function Home(){
@@ -24,7 +26,7 @@ export default function Home(){
   useEffect(()=>{if(detail)dialog.current?.showModal();},[detail]);
   const active=useRef<AbortController|null>(null),offset=useRef(0);
   const all=view==="explore"||view==="saved"||!profile;
-  useEffect(()=>{try{const value=localStorage.getItem(KEY);if(value){const p=cleanProfile(JSON.parse(value));setProfile(p);setDraft(p);}else{setView("explore");}const bookmarks=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");const stored=localStorage.getItem(TRACKER_KEY);setTracker(Object.fromEntries(Object.entries(cleanTracker(stored?JSON.parse(stored):null,stored?[]:bookmarks) as Record<string,string>).filter(([id])=>!id.startsWith("demo-"))));}catch{setView("explore");}setReady(true);},[]);
+  useEffect(()=>{try{const value=migratedStorage(KEY);if(value){const p=cleanProfile(JSON.parse(value));setProfile(p);setDraft(p);}else{setView("explore");}const bookmarks=JSON.parse(migratedStorage(SAVED_KEY)||"[]");const stored=migratedStorage(TRACKER_KEY);setTracker(Object.fromEntries(Object.entries(cleanTracker(stored?JSON.parse(stored):null,stored?[]:bookmarks) as Record<string,string>).filter(([id])=>!id.startsWith("demo-"))));}catch{setView("explore");}setReady(true);},[]);
   const savedFilter=view==="saved"?JSON.stringify(saved.filter(id=>!stageFilter||tracker[id]===stageFilter)):"[]";
   const requestKey=JSON.stringify({profile,view,query,category,savedFilter,retry,edit,ready});
   async function fetchPage(reset:boolean,controller:AbortController){

@@ -1,4 +1,4 @@
-# Opportunity Radar
+# Rove
 
 **A personal opportunity scout for students.** Discover scholarships, internships, research programmes and other academic opportunities from original sources, without manually monitoring dozens of websites.
 
@@ -31,7 +31,7 @@ flowchart TD
   P[Browser-local profile and bookmarks] --> U
 ```
 
-Source approval is an explicit operator review step, not a claim that the system can prove every publisher's legitimacy autonomously. Third-party feeds supply leads, not authoritative records. Curated Opportunities Corners leads receive higher queue priority. A conservative keyword filter skips clearly unrelated Google Alerts (e.g. surf warnings, racing and crypto bonuses) unless academic signals are present. Unknown or ambiguous titles remain eligible for review; relevance ranking never replaces source validation. Manually discarded URLs have a seven-day cooldown for ordinary search and alert leads; a new curated lead can still be reviewed. Structured extraction can be inaccurate even when quoted evidence exists. Eligibility with unresolved requirements stays unconfirmed rather than becoming a mandatory exclusion. Applications are completed on external official sites, never submitted by this app.
+Source approval is automated when independent registry ownership and matching institutional branding agree. Ambiguous publishers remain pending for manual review; third-party leads cannot establish legitimacy alone. Third-party feeds supply leads, not authoritative records. Curated Opportunities Corners leads receive higher queue priority. A conservative keyword filter skips clearly unrelated Google Alerts (e.g. surf warnings, racing and crypto bonuses) unless academic signals are present. Unknown or ambiguous titles remain eligible for review; relevance ranking never replaces source validation. Manually discarded URLs have a seven-day cooldown for ordinary search and alert leads; a new curated lead can still be reviewed. Structured extraction can be inaccurate even when quoted evidence exists. Eligibility with unresolved requirements stays unconfirmed rather than becoming a mandatory exclusion. Applications are completed on external official sites, never submitted by this app.
 
 ## Technology
 
@@ -92,7 +92,7 @@ Alternatively use docker compose up -d --build to run the web app on the same lo
 On Linux, configure a host cron job from the project directory:
 
 ```cron
-17 */6 * * * cd /path/to/opportunity-radar && /usr/bin/flock -n data/discover.lock /usr/bin/node --env-file-if-exists=.env scripts/discover.mjs --search >> data/discovery.log 2>&1
+17 */6 * * * cd /path/to/rove && /usr/bin/flock -n data/discover.lock /usr/bin/node --env-file-if-exists=.env scripts/discover.mjs --search >> data/discovery.log 2>&1
 ```
 
 Create the data directory first and adjust paths for your installation. Use a durable service manager or the supplied ensure-web.sh fallback for the web process. Expose only the loopback web port through an authorised HTTPS reverse proxy or tunnel. A Cloudflare Quick Tunnel is suitable for a temporary demo, not permanent hosting. Tailscale Funnel requires the server administrator to enable public access.

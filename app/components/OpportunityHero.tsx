@@ -3,9 +3,8 @@ export function OpportunityHero({ personalized }: { personalized: boolean }) {
     <div className="hero-stage">
     <div className="hero">
       <div className="hero-copy">
-        <h1 aria-label="Find your next opportunity">
-          <span className="hero-line" aria-hidden="true"><span>Find your next</span></span>
-          <span className="hero-line" aria-hidden="true"><span>opportunity</span></span>
+        <h1 aria-label="ROVE.">
+          <span className="hero-line" aria-hidden="true"><span>ROVE.</span></span>
         </h1>
         <p>Explore scholarships, internships and programs{personalized ? " matched to your profile" : " from official sources"}.</p>
       </div>
