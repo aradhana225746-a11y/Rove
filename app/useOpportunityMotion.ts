@@ -35,26 +35,51 @@ export function useOpportunityMotion(
       }
     }, element);
 
-    // Pin only the hero and only when there is enough screen space to keep
-    // the next section visible. Natural document scrolling always continues.
+    // The feed retains its natural document position and scrolls over the
+    // fading wordmark. No extra pin spacing or scroll interception is needed.
     if (view === "discover") {
-      media.add("(min-width: 900px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)", () => {
+      media.add({
+        desktop: "(min-width: 900px) and (min-height: 650px)",
+        motion: "(prefers-reduced-motion: no-preference)",
+      }, context => {
+        if (!context.conditions?.motion) return;
+        const desktop = Boolean(context.conditions.desktop);
         const hero = element.querySelector<HTMLElement>(".hero");
         const feed = element.querySelector<HTMLElement>(".opportunity-feed");
         if (!hero || !feed) return;
+        const heading = hero.querySelector("h1");
+        const navHeight = () => element.querySelector(".site-header")?.getBoundingClientRect().height || 0;
         const scroll = gsap.timeline({
-          defaults: { ease: "none" },
+          defaults: { ease: "power1.inOut" },
           scrollTrigger: {
             trigger: hero,
-            start: "top 24px",
-            end: () => "+=" + Math.min(window.innerHeight * 0.18, 160),
-            pin: true,
-            scrub: 0.35,
+            start: () => "top " + navHeight() + "px",
+            end: desktop ? () => "+=" + window.innerHeight * 0.6 : "bottom 30%",
+            pin: desktop,
+            pinSpacing: false,
+            scrub: 0.4,
             invalidateOnRefresh: true,
           },
         });
-        scroll.to(element.querySelector(".hero-copy"), { y: -18, scale: 0.965, transformOrigin: "left center" }, 0);
-        scroll.fromTo(feed.querySelector(".feed-title"), { y: 16, opacity: 0.65 }, { y: 0, opacity: 1 }, 0);
+        scroll.to(heading, { scale: desktop ? 1.2 : 1.06, y: desktop ? -32 : -16, opacity: 0, transformOrigin: "center center" });
+
+        const sections = [
+          element.querySelector(".opportunity-marquee"),
+          feed.querySelector(".feed-title"),
+          feed.querySelector(".feed-nav"),
+          feed.querySelector(".toolbar"),
+          feed.querySelector(".result-line"),
+        ];
+        sections.forEach(section => {
+          if (!section) return;
+          gsap.fromTo(section, { y: desktop ? 16 : 8, opacity: 0.6 }, {
+            y: 0, opacity: 1, ease: "none", immediateRender: false,
+            scrollTrigger: {
+              trigger: section, start: "top 98%", end: "top 80%",
+              scrub: 0.25, invalidateOnRefresh: true,
+            },
+          });
+        });
       }, element);
     }
 

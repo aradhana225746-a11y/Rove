@@ -606,22 +606,39 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
 }
 
 /* The landing hero uses the page background and a single white wordmark. */
+:root { --opening-nav-height: 82px; }
+html { scroll-padding-top: calc(var(--opening-nav-height) + 12px); }
+.site-header { position: sticky; top: 0; z-index: 10; }
 .hero.hero-wordmark {
-  min-height: clamp(280px, 40svh, 420px);
-  padding: 48px 0;
+  height: calc(100vh - var(--opening-nav-height));
+  height: calc(100svh - var(--opening-nav-height));
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  align-items: center;
   background: transparent;
   color: #f2f0f2;
   border: 0;
   clip-path: none;
 }
-.hero-wordmark .hero-copy { max-width: 100%; }
+.hero-wordmark .hero-copy {
+  max-width: 100%;
+  position: relative;
+  top: calc(var(--opening-nav-height) / -2);
+  text-align: center;
+}
 .hero-wordmark h1 {
-  max-width: none;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
-  font-size: clamp(64px, 10vw, 144px);
+  font-size: min(clamp(64px, 10vw, 144px), 32svh);
   line-height: 1;
 }
+.opportunity-marquee, .opportunity-feed { position: relative; z-index: 1; }
+.opportunity-feed { background: var(--background); }
 @media (max-width: 640px) {
-  .hero.hero-wordmark { align-items: center; padding-block: 40px; }
-  .hero-wordmark h1 { font-size: clamp(64px, 17vw, 100px); }
+  :root { --opening-nav-height: 64px; }
+  .hero-wordmark h1 { font-size: min(clamp(64px, 17vw, 100px), 32svh); }
 }
+
