@@ -142,7 +142,7 @@ export default function Home(){
       <p>{view==="saved"&&!saved.length?"Use the bookmark button on a listing to save it here.":view==="new"?"Older listings without a recorded discovery date are excluded.":view==="saved"?"Try changing your search or filters.":"Try Explore all or adjust your filters."}</p>
       {view==="saved"&&!saved.length&&<button type="button" onClick={openDiscover}>Discover opportunities</button>}
     </div>}
-    <div className="cards">{visibleItems.map(o=>{const announced=formatDate(o.announced_date);return <article className="opportunity-card" key={o.id}>
+    <div className="cards">{visibleItems.map(o=>{const date:string=formatDeadline(o);const remaining=deadlineCountdown(o,clock);return <article className="opportunity-card" key={o.id}>
       <div className="card-top"><p className="category">{o.category}</p><button type="button" className="bookmark" aria-pressed={saved.includes(o.id)} aria-label={(stageFor(o.id)&&stageFor(o.id)!=="Saved"?"Manage application ":saved.includes(o.id)?"Unsave ":"Save ")+o.title} onClick={()=>stageFor(o.id)&&stageFor(o.id)!=="Saved"?setDetail(o):toggleSaved(o.id)}>{stageFor(o.id)||"Save"}</button></div>
       <div className="card-heading">
         <h3><button className="card-open" aria-haspopup="dialog" onClick={()=>setDetail(o)}>{o.title}</button></h3>
@@ -151,10 +151,9 @@ export default function Home(){
       <div className="card-timing">
         <div className="card-deadline">
           <span className="card-deadline-label">Deadline</span>
-          <p className="card-date">{formatDeadline(o)}</p>
+          {remaining&&<span className={"countdown"+(remaining.urgent?" urgent":"")} title={remaining.label} aria-label={remaining.label}>{remaining.label.replace(/^Upcoming · /,"").replace(/ · status unconfirmed$/,"").replace("Date passed · source time unconfirmed","Date passed")}</span>}
+          <p className="card-date" title={date}>{date==="Not specified"?"Not confirmed":date.replace(/\b(January|February|March|April|June|July|August|September|October|November|December)\b/g,month=>month.slice(0,3))}</p>
         </div>
-        {countdown(o)}
-        {announced&&<p className="card-announcement">Announced {announced}</p>}
       </div>
     </article>})}</div>
     <dialog ref={dialog} aria-labelledby="detail-title" onClose={()=>setDetail(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
