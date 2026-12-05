@@ -1,0 +1,20 @@
+version: 1
+services:
+  rove:
+    build:
+      type: dockerfile
+      path: Dockerfile
+    port: 3000
+    host_port: 39129
+    bind_address: private
+    replicas: 1
+    strategy: recreate
+    health:
+      readiness:
+        path: /
+      liveness:
+        path: /
+      readyTimeout: 90s
+    volumes:
+      - name: data
+        path: /app/data
