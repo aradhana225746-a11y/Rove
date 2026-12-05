@@ -693,3 +693,13 @@ html { scroll-padding-top: calc(var(--opening-nav-height) + 12px); }
 
 }
 @keyframes wordmark-appear { from { opacity: .7; } to { opacity: 1; } }
+
+/* Source evidence stays compact and independent of the card's click target. */
+.card-source { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 8px; font-size:11px; line-height:1.45; color:#494449; }
+.card-source a { position:relative; z-index:2; display:inline-flex; align-items:center; gap:3px; min-height:24px; color:#282328; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.card-source a:focus-visible { outline:2px solid #282328; outline-offset:2px; }
+.card-source .source-stale,.source-status { color:#7d164c; font-weight:600; }
+.source-status { font-size:10px; line-height:1.4; }
+.source-evidence { border-top:1px solid #a6a3a6; padding-top:12px; margin-top:16px; }
+.source-evidence p { margin:6px 0; }
+.source-evidence a { text-decoration:underline; overflow-wrap:anywhere; }
