@@ -352,8 +352,6 @@ dialog { background: var(--paper); }
   --line: #777477;
   --panel: #eae9e9;
   --purple: #a13af2;
-  --graphic-blue: #315BFF;
-  --graphic-yellow: #FFE34B;
   --card-surface: #E5E5E5;
   --featured-rose: #F2B8D0;
 }
@@ -516,93 +514,17 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
 }
 
 /* Content is visible by default; GSAP owns only initialized animations. */
-.hero { min-height: 400px; margin-bottom: 28px; }
+.hero { margin-bottom: 28px; }
 .hero h1 {
   max-width: none;
-  font-size: clamp(52px, 7vw, 88px);
+  font-size: clamp(38px, 4.8vw, 68px);
   font-weight: 900;
 }
 .hero-stage { display: flow-root; }
 .hero-line { display: block; overflow: hidden; padding-bottom: .08em; }
 .hero-line > span { display: block; }
-.hero-copy { max-width: 60%; transform-origin: left center; }
-.hero-copy p { font-size: 16px; line-height: 1.6; }
+.hero-copy { transform-origin: left center; }
 .hero-starburst { pointer-events: none; }
-.radar-face {
-  position: absolute;
-  width: 40%;
-  height: 40%;
-  left: 30%;
-  top: 22%;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-}
-.radar-face::before {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--ink);
-}
-.radar-face::after {
-  content: "";
-  position: absolute;
-  width: 12px;
-  height: 22px;
-  left: 52%;
-  top: 9%;
-  rotate: 30deg;
-  background: var(--ink);
-  clip-path: polygon(50% 0, 100% 100%, 50% 75%, 0 100%);
-}
-.radar-label {
-  position: absolute;
-  top: 65%;
-  width: 100%;
-  text-align: center;
-  color: var(--ink);
-  font: 700 clamp(14px, 1.2vw, 17px)/1 "DM Sans", sans-serif;
-  letter-spacing: .08em;
-}
-.hero-spark, .page-intro::after {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  aspect-ratio: 1;
-  clip-path: polygon(50% 0, 60% 31%, 85% 15%, 69% 40%, 100% 50%, 69% 60%, 85% 85%, 60% 69%, 50% 100%, 40% 69%, 15% 85%, 31% 60%, 0 50%, 31% 40%, 15% 15%, 40% 31%);
-}
-.hero-spark-blue {
-  width: clamp(46px, 5vw, 72px);
-  background: var(--graphic-blue);
-  left: 52%;
-  bottom: 17%;
-  rotate: -14deg;
-}
-.hero-spark-yellow {
-  width: clamp(35px, 4vw, 58px);
-  background: var(--graphic-yellow);
-  right: 8%;
-  top: 14%;
-  rotate: 18deg;
-}
-.page-intro::after {
-  content: "";
-  width: clamp(54px, 8vw, 100px);
-  right: 8%;
-  top: 18%;
-  background: var(--graphic-blue);
-  rotate: 12deg;
-}
-.opportunity-feed > .page-intro::after {
-  background: var(--graphic-yellow);
-  right: 12%;
-  top: 24%;
-  rotate: -16deg;
-}
 .opportunity-feed { min-width: 0; }
 
 .opportunity-marquee {
@@ -658,22 +580,7 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
 }
 
 @media (max-width: 640px) {
-  .hero { min-height: 370px; }
-  .hero h1 { font-size: clamp(48px, 12vw, 66px); }
-  .hero-copy { max-width: 100%; }
-  .hero-copy p { font-size: 16px; }
-  .hero-starburst { width: 130px; }
-  .radar-face::after { width: 8px; height: 15px; top: 6%; }
-  .radar-face::before { width: 6px; height: 6px; }
-  .page-intro { padding-bottom: 76px; }
-  .hero-spark-blue { left: 12%; bottom: 17%; width: 48px; }
-  .hero-spark-yellow { right: 13%; top: 49%; width: 34px; }
-  .page-intro::after, .opportunity-feed > .page-intro::after {
-    width: 44px;
-    right: 14px;
-    top: auto;
-    bottom: 15px;
-  }
+  .hero h1 { font-size: clamp(25px, 7vw, 44px); }
   .opportunity-marquee { padding-block: 8px; margin-bottom: 30px; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .card-actions, .calendar-actions { gap: 10px; }
@@ -698,3 +605,23 @@ a, a:hover, a:focus-visible, .text-button, .text-button:hover {
   height: 0;
 }
 
+/* The landing hero uses the page background and a single white wordmark. */
+.hero.hero-wordmark {
+  min-height: clamp(280px, 40svh, 420px);
+  padding: 48px 0;
+  background: transparent;
+  color: #f2f0f2;
+  border: 0;
+  clip-path: none;
+}
+.hero-wordmark .hero-copy { max-width: 100%; }
+.hero-wordmark h1 {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(64px, 10vw, 144px);
+  line-height: 1;
+}
+@media (max-width: 640px) {
+  .hero.hero-wordmark { align-items: center; padding-block: 40px; }
+  .hero-wordmark h1 { font-size: clamp(64px, 17vw, 100px); }
+}

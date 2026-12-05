@@ -1,20 +1,13 @@
-export function OpportunityHero({ personalized }: { personalized: boolean }) {
+export function OpportunityHero() {
   return (
     <div className="hero-stage">
-    <div className="hero">
-      <div className="hero-copy">
-        <h1 aria-label="ROVE.">
-          <span className="hero-line" aria-hidden="true"><span>ROVE.</span></span>
-        </h1>
-        <p>Explore scholarships, internships and programs{personalized ? " matched to your profile" : " from official sources"}.</p>
+      <div className="hero hero-wordmark">
+        <div className="hero-copy">
+          <h1 aria-label="ROVE.">
+            <span className="hero-line" aria-hidden="true"><span>ROVE.</span></span>
+          </h1>
+        </div>
       </div>
-      <span className="hero-starburst" aria-hidden="true">
-        <span className="radar-face" />
-        <span className="radar-label">NEXT</span>
-      </span>
-      <span className="hero-spark hero-spark-blue" aria-hidden="true" />
-      <span className="hero-spark hero-spark-yellow" aria-hidden="true" />
-    </div>
     </div>
   );
 }

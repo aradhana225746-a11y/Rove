@@ -28,12 +28,6 @@ export function useOpportunityMotion(
         entrance.from(element.querySelectorAll(".hero-line > span"), {
           yPercent: 105, opacity: 0, duration: 0.65, stagger: 0.12,
         }, 0.08);
-        entrance.from(element.querySelector(".hero-copy p"), {
-          opacity: 0, duration: 0.5,
-        }, 0.4);
-        entrance.from(element.querySelector(".hero-starburst"), {
-          rotation: "-=14", opacity: 0, duration: 0.8,
-        }, 0.15);
       } else {
         entrance.from(element.querySelectorAll(".page-intro, .profile-form, .tracker-filters"), {
           y: 10, opacity: 0, duration: 0.4, stagger: 0.06,
@@ -60,7 +54,6 @@ export function useOpportunityMotion(
           },
         });
         scroll.to(element.querySelector(".hero-copy"), { y: -18, scale: 0.965, transformOrigin: "left center" }, 0);
-        scroll.to(element.querySelector(".hero-starburst"), { rotation: "+=18", scale: 0.96 }, 0);
         scroll.fromTo(feed.querySelector(".feed-title"), { y: 16, opacity: 0.65 }, { y: 0, opacity: 1 }, 0);
       }, element);
     }

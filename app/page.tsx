@@ -78,7 +78,7 @@ export default function Home(){
       </nav>
     </header>
     {!edit&&view!=="saved"&&<>
-      <OpportunityHero personalized={Boolean(profile)} />
+      <OpportunityHero />
       <OpportunityMarquee />
     </>}
   {storageError&&<p role="alert">{storageError}</p>}
