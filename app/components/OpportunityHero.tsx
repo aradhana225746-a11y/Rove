@@ -8,7 +8,12 @@ export function OpportunityHero({ personalized }: { personalized: boolean }) {
         </h1>
         <p>Explore scholarships, internships and programs{personalized ? " matched to your profile" : " from official sources"}.</p>
       </div>
-      <span className="hero-starburst" aria-hidden="true" />
+      <span className="hero-starburst" aria-hidden="true">
+        <span className="radar-face" />
+        <span className="radar-label">NEXT</span>
+      </span>
+      <span className="hero-spark hero-spark-blue" aria-hidden="true" />
+      <span className="hero-spark hero-spark-yellow" aria-hidden="true" />
     </div>
     </div>
   );
