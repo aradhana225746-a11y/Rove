@@ -632,13 +632,13 @@ html { scroll-padding-top: calc(var(--opening-nav-height) + 12px); }
   width: max-content;
   max-width: 100%;
   margin: 0;
-  font-size: min(clamp(64px, 10vw, 144px), 32svh);
+  font-size: min(30vw, 40svh);
   line-height: 1;
 }
 .opportunity-marquee, .opportunity-feed { position: relative; z-index: 1; }
 .opportunity-feed { background: var(--background); }
 @media (max-width: 640px) {
   :root { --opening-nav-height: 64px; }
-  .hero-wordmark h1 { font-size: min(clamp(64px, 17vw, 100px), 32svh); }
+  .hero-wordmark h1 { font-size: min(30vw, 40svh); }
 }
 

@@ -35,8 +35,8 @@ export function useOpportunityMotion(
       }
     }, element);
 
-    // The feed retains its natural document position and scrolls over the
-    // fading wordmark. No extra pin spacing or scroll interception is needed.
+    // The feed keeps its natural document position. It scrolls over the
+    // briefly pinned opening while the wordmark shrinks in both directions.
     if (view === "discover") {
       media.add({
         desktop: "(min-width: 900px) and (min-height: 650px)",
@@ -49,19 +49,22 @@ export function useOpportunityMotion(
         if (!hero || !feed) return;
         const heading = hero.querySelector("h1");
         const navHeight = () => element.querySelector(".site-header")?.getBoundingClientRect().height || 0;
-        const scroll = gsap.timeline({
-          defaults: { ease: "power1.inOut" },
+        if (!heading) return;
+        gsap.to(heading, {
+          scale: desktop ? 0.33 : 0.42,
+          transformOrigin: "center center",
+          // Front-load the shrink so the ticker never cuts through a huge wordmark.
+          ease: "power3.out",
           scrollTrigger: {
             trigger: hero,
             start: () => "top " + navHeight() + "px",
-            end: desktop ? () => "+=" + window.innerHeight * 0.6 : "bottom 30%",
-            pin: desktop,
+            end: () => "+=" + window.innerHeight * (desktop ? 1.3 : 1.05),
+            pin: true,
             pinSpacing: false,
-            scrub: 0.4,
+            scrub: 0.35,
             invalidateOnRefresh: true,
           },
         });
-        scroll.to(heading, { scale: desktop ? 1.2 : 1.06, y: desktop ? -32 : -16, opacity: 0, transformOrigin: "center center" });
 
         const sections = [
           element.querySelector(".opportunity-marquee"),
