@@ -18,7 +18,7 @@ export function useOpportunityMotion(
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
 
-    // Scrub a grow-then-settle sequence against native document scroll.
+    // Grow against native scroll, then retain the maximum scale as the hero exits.
     // The feed follows the hero in normal flow, so it enters below the
     // expanding wordmark without pinning, intercepting touch, or fading text.
     if (view === "discover") {
@@ -43,7 +43,7 @@ export function useOpportunityMotion(
           scrollTrigger: {
             trigger: stage,
             start: () => "top " + (nav?.offsetHeight || 0) + "px",
-            end: () => "+=" + stage.clientHeight * 0.88,
+            end: () => "+=" + stage.clientHeight * 0.55,
             scrub: true,
             invalidateOnRefresh: true,
             onRefreshInit: fitWordmark,
@@ -53,13 +53,8 @@ export function useOpportunityMotion(
           scale: 1, y: 0, transformOrigin: "center center",
         }, {
           scale: 1.48,
-          y: () => stage.clientHeight * 0.24,
-          duration: 0.62,
-          ease: "sine.inOut",
-        }).to(heading, {
-          scale: 0.34,
-          y: () => stage.clientHeight * 0.43,
-          duration: 0.38,
+          y: () => stage.clientHeight * 0.39,
+          duration: 1,
           ease: "sine.inOut",
         });
         return () => { heading.style.removeProperty("font-size"); };
