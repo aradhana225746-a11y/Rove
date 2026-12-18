@@ -25,6 +25,7 @@ try{
  report.startedAt=now;
  db.prepare("INSERT INTO crawl_runs(started_at) VALUES(?)").run(now);
  await session.checkpoint();
+ const searched=new Set();report.searchPublished=0;
  const candidates=new Map(sources.map(s=>[s.url,s]));
  const provider=process.env.RADAR_EXTRACTION_PROVIDER||"olostep";
  const hasLLM=provider==="olostep"?Boolean(process.env.OLOSTEP_API_KEY):provider==="api"&&Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
@@ -35,7 +36,7 @@ try{
  const alertReport=await ingestAlerts(db,process.env.RADAR_ALERT_FEEDS,now);
  report.feeds=alertReport.feeds;report.alertLinks=alertReport.links;report.alertQueued=alertReport.queued;report.alertFiltered=alertReport.filtered;report.alertErrors=alertReport.errors;report.errors+=alertReport.errors;
  if(process.env.OLOSTEP_API_KEY&&process.argv.includes("--search")){
- const result=await runSearches(db,async q=>{await session.checkpoint();return searchOlostep(q,process.env.OLOSTEP_API_KEY);},now);
+ const result=await runSearches(db,async q=>{await session.checkpoint();const urls=await searchOlostep(q,process.env.OLOSTEP_API_KEY);for(const url of urls)searched.add(url);return urls;},now);
  report.searches=result.success;report.searchAttempts=result.attempted;report.searchFailures=result.failures;report.errors+=result.errors;
  }
  const corners=await ingestCorners(db,now);
@@ -83,6 +84,7 @@ try{
  if(!records.length&&kind){invalidatePage(db,page.url);report.errors++;console.warn("Known page parser found no records:",new URL(url).hostname);continue;}
  publishPage(db,page.url,records,record=>saveOpportunity(db,{...record,announced_date:announcementDate(page,record,now)},page.url,now,{returnId:true}));report.saved+=records.length;
  indexPage(db,page.url,input.text,now);
+ if(!kind&&searched.has(url))report.searchPublished+=records.length;
  finishCandidate(db,url);
  db.prepare("INSERT INTO processed_urls(url,content_hash,checked_at,result) VALUES(?,?,?,'processed') ON CONFLICT(url) DO UPDATE SET content_hash=excluded.content_hash,checked_at=excluded.checked_at,result=excluded.result").run(url,digest,now);
  }catch(e){if(page)invalidatePage(db,page.url);report.errors++;deferCandidate(db,url,now,(s.attempts||0)+1);console.warn("Source check failed:",new URL(url).hostname,e.message);}
