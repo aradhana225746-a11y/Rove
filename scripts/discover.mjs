@@ -10,15 +10,18 @@ import {initDiscovery,enqueue,nextCandidates,deferCandidate,finishCandidate,runS
 import {pageInput} from "../lib/antigravity.mjs";
 import {boards,fetchBoard,syncBoard} from "../lib/boards.mjs";
 import {readFileSync} from "node:fs";
-import {openDb} from "../lib/db.mjs";
+import {writer} from "../lib/cloud.mjs";
 import {sources,trusted,canonical,feedLinks,readPage,parseKnown,saveOpportunity,queries,searchOlostep,extractAI,contentHash} from "../lib/ingest.mjs";
 import {validSource} from "../lib/source.mjs";
-const db=openDb(),now=new Date().toISOString();
+let success=false;
+const session=await writer(),{db}=session,now=new Date().toISOString();
 const report={boards:0,boardPublished:0,boardClosed:0,checked:0,saved:0,unchanged:0,unapproved:0,errors:0,searches:0,feeds:0,extractions:0,extractionTokens:0};
 try{
  const seed=db.prepare("INSERT OR IGNORE INTO sources(host,organisation) VALUES(?,?)");for(const [host,org] of Object.entries(trusted))seed.run(host,org);
  initDiscovery(db);
  report.startedAt=now;
+ db.prepare("INSERT INTO crawl_runs(started_at) VALUES(?)").run(now);
+ await session.checkpoint();
  const candidates=new Map(sources.map(s=>[s.url,s]));
  const provider=process.env.RADAR_EXTRACTION_PROVIDER||"olostep";
  const hasLLM=provider==="olostep"?Boolean(process.env.OLOSTEP_API_KEY):provider==="api"&&Boolean(process.env.LLM_API_KEY&&process.env.LLM_BASE_URL&&process.env.LLM_MODEL);
@@ -29,7 +32,7 @@ try{
  const alertReport=await ingestAlerts(db,process.env.RADAR_ALERT_FEEDS,now);
  report.feeds=alertReport.feeds;report.alertLinks=alertReport.links;report.alertQueued=alertReport.queued;report.alertFiltered=alertReport.filtered;report.alertErrors=alertReport.errors;report.errors+=alertReport.errors;
  if(process.env.OLOSTEP_API_KEY&&process.argv.includes("--search")){
- const result=await runSearches(db,q=>searchOlostep(q,process.env.OLOSTEP_API_KEY),now);
+ const result=await runSearches(db,async q=>{await session.checkpoint();return searchOlostep(q,process.env.OLOSTEP_API_KEY);},now);
  report.searches=result.success;report.searchAttempts=result.attempted;report.searchFailures=result.failures;report.errors+=result.errors;
  }
  const corners=await ingestCorners(db,now);
@@ -66,6 +69,7 @@ try{
  if(manuallyReviewed)continue;
  invalidatePage(db,page.url);
  if(!hasLLM||!claimExtraction(db,url,now,provider==="olostep"?5:10))continue;
+ await session.checkpoint();
  if(provider==="olostep"){
  const result=await extractOlostep(page,{key:process.env.OLOSTEP_API_KEY,hosts,now});records=result.records;
  recordExtraction(db,url,now,{credits:result.credits});report.extractionCredits+=result.credits??20;
@@ -84,7 +88,9 @@ try{
  report.expired=expireRecords(db,now);
  report.health=dataHealth(db,now);
  report.finishedAt=new Date().toISOString();
+ db.prepare("UPDATE crawl_runs SET finished_at=?,report=? WHERE started_at=?").run(report.finishedAt,JSON.stringify(report),now);
  if(!report.health.ok)process.exitCode=1;
  report.pendingSources=db.prepare("SELECT count(*) n FROM pending_sources").get().n;report.queued=db.prepare("SELECT count(*) n FROM discovery_queue").get().n;console.log(JSON.stringify(report));console.log("Live records:",db.prepare("SELECT status,count(*) AS count FROM opportunities WHERE demo=0 GROUP BY status").all());
-}finally{db.close();}
+ success=true;
+}finally{await session.finish(success);}
 
