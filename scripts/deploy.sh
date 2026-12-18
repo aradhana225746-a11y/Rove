@@ -6,7 +6,7 @@ root=$PWD
 mkdir -p data
 exec 8>data/deploy.lock
 flock -n 8 || exit 0
-remote_head=$(git ls-remote https://github.com/aradhana225746-a11y/opportunity-radar.git refs/heads/main | cut -f1)
+remote_head=$(git ls-remote https://github.com/aradhana225746-a11y/Rove.git refs/heads/main | cut -f1)
 [ -n "$remote_head" ] || { echo "Could not resolve main"; exit 1; }
 [ "$(cat data/deployed-sha 2>/dev/null || true)" != "$remote_head" ] || exit 0
 sha=$(/usr/bin/node scripts/deploy-check.mjs)
@@ -14,7 +14,7 @@ sha=$(/usr/bin/node scripts/deploy-check.mjs)
 [ "$sha" != pending ] || { echo "CI not yet green"; exit 0; }
 [ -z "$(git status --porcelain)" ] || { echo "Deployment skipped: working tree has changes"; exit 1; }
 [ "$(cat data/deployed-sha 2>/dev/null || true)" != "$sha" ] || exit 0
-GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false git -c credential.helper= fetch --no-tags https://github.com/aradhana225746-a11y/opportunity-radar.git "$sha"
+GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false git -c credential.helper= fetch --no-tags https://github.com/aradhana225746-a11y/Rove.git "$sha"
 [ "$(git rev-parse FETCH_HEAD)" = "$sha" ]
 if [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse "$sha^{tree}")" ]; then
  printf '%s\n' "$sha" > data/deployed-sha

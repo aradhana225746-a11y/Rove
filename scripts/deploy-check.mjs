@@ -1,5 +1,5 @@
 // Pull deployment gate: exact main commit must have a successful CI push run.
-const repo="aradhana225746-a11y/opportunity-radar";
+const repo="aradhana225746-a11y/Rove";
 const headers={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
 async function api(path){
  const response=await fetch("https://api.github.com/repos/"+repo+path,{headers,redirect:"error",signal:AbortSignal.timeout(15000)});

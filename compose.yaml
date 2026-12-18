@@ -3,6 +3,14 @@ services:
     build: .
     ports:
       - "127.0.0.1:39128:3000"
+    environment:
+      ROVE_CF_ACCOUNT_ID: ${ROVE_CF_ACCOUNT_ID:-}
+      ROVE_CF_TOKEN: ${ROVE_CF_TOKEN:-}
+      DATABASE_URL: ${DATABASE_URL:-}
+      ROVE_ASK_MODEL: ${ROVE_ASK_MODEL:-}
+      ROVE_EMBED_MODEL: ${ROVE_EMBED_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
     volumes:
       - ./data:/app/data
     restart: unless-stopped
