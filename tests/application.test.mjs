@@ -16,7 +16,7 @@ test("countdown handles exact, date-only, upcoming, rolling and closed deadlines
  assert.equal(deadlineCountdown({status:"open",deadline_label:"Rolling applications"},now),null);
 });
 test("calendar exports exact UTC timestamps and date-only all-day events without guessing a time",()=>{
- const o={id:"a",title:"Example, research",organisation:"University",source_url:"https://example.edu/a",status:"open"};
+ const o={id:"a",last_checked:now,deadline_evidence:"Application deadline",title:"Example, research",organisation:"University",source_url:"https://example.edu/a",status:"open"};
  let e=calendarEvent({...o,deadline:"2026-12-06T10:00:00Z"},now);
  assert.match(e.ics,/DTSTART:20261206T100000Z/);assert.match(e.ics,/DTEND:20261206T100100Z/);assert.match(e.ics,/SUMMARY:Application deadline: Example\\, research/);
  e=calendarEvent({...o,deadline_date:"2026-12-06"},now);
