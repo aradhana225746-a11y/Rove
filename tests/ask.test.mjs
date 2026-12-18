@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {openDb} from "../lib/db.mjs";
+import {indexPage} from "../lib/documents.mjs";
+import {ask} from "../lib/rag.mjs";
+
+test("Ask cites complete source sentences, rejects made-up and truncated answers, and handles outages",async t=>{
+ const dir=mkdtempSync(join(tmpdir(),"rove-ask-"));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ delete process.env.DATABASE_URL;
+ process.env.RADAR_DB=join(dir,"test.sqlite");
+ process.env.ROVE_ASK_MODEL="fixture";
+ process.env.LLM_BASE_URL="https://example.test";
+ process.env.LLM_API_KEY="fixture";
+ const db=openDb(),now="2026-12-18T01:00:00.000Z",url="https://example.edu/grant";
+ const sentence="Applicants are not eligible for a stipend.";
+ const text=sentence+" The grant pays tuition.";
+ db.prepare("INSERT INTO opportunities(id,title,organisation,category,cycle,source_url,last_checked,status,source_valid) VALUES('grant','Grant','University','Scholarships','2027',?,?,'open',1)").run(url,now);
+ indexPage(db,url,text,now);
+ db.close();
+ let quote=sentence;
+ const stub=t.mock.method(globalThis,"fetch",async()=>Response.json({choices:[{message:{content:JSON.stringify({answers:[{index:0,quote}]})}}]}));
+ const answer=()=>ask("grant stipend","",now);
+ const result=await answer();
+ assert.equal(result.mode,"extractive");
+ assert.equal(result.sources[0].url,url);
+ assert.equal(result.sources[0].answer,sentence);
+ for(quote of ["eligible for a stipend.","This grant pays a stipend."])assert.deepEqual((await answer()).sources,[]);
+ stub.mock.mockImplementation(async()=>{throw Error("Offline");});
+ assert.equal((await answer()).sources[0].answer,text);
+ assert.match((await ask("grant deadline","",now)).sources[0].answer,/could not be confirmed/);
+ assert.deepEqual((await ask("grant","", "2026-12-23T00:00:00Z")).sources,[]);
+});

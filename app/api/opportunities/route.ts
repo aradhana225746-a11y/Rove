@@ -11,7 +11,8 @@ export async function POST(request:Request){
     const raw=Buffer.concat(chunks).toString("utf8");
     const {profile,offset,all,view,query,category,saved}=JSON.parse(raw);
 
-    return NextResponse.json(await readFeed(profile,{offset,all:all===true,view,query,category,saved}),{headers:{"Cache-Control":"no-store"}});
+    try{return NextResponse.json(await readFeed(profile,{offset,all:all===true,view,query,category,saved}),{headers:{"Cache-Control":"no-store"}});}
+    catch{return NextResponse.json({error:"Database unavailable"},{status:503});}
   }catch{return NextResponse.json({error:"Unable to load opportunities"},{status:400});}
 }
 

@@ -20,9 +20,11 @@ test("partial page removal, stale checks and missing evidence disable exports",(
  const db=openDb(":memory:");
  try{
  db.exec("INSERT INTO sources VALUES ('example.edu','University',1)");
- const save=x=>saveOpportunity(db,x,url,now);
+ const save=x=>saveOpportunity(db,x,url,now,{returnId:true});
  const get=()=>db.prepare("SELECT * FROM opportunities WHERE title='Scholarship'").get();
  publishPage(db,url,[r],save);
+ publishPage(db,url,[r],save);
+ assert.equal(db.prepare("SELECT count(*) n FROM opportunity_history").get().n,0);
  assert.ok(calendarEvent(get(),now));
  assert.equal(calendarEvent(get(),"2026-12-21T00:00:00Z"),null);
  assert.equal(calendarEvent({...get(),deadline_evidence:null},now),null);
