@@ -1,3 +1,6 @@
+import {updateIndex} from "../lib/rag.mjs";
+import {database} from "../lib/cloud.mjs";
+import {indexPage} from "../lib/documents.mjs";
 import {invalidatePage,publishPage,reportsClosure} from "../lib/evidence.mjs";
 import {ingestIEEE} from "../lib/ieee.mjs";
 import {verifyPendingSources} from "../lib/source-review.mjs";
@@ -59,7 +62,7 @@ try{
  // Fill missing publication metadata without changing reviewed records or spending extraction credits.
  for(const r of db.prepare("SELECT id,title,cycle FROM opportunities WHERE source_url=? AND demo=0 AND announced_date IS NULL").all(page.url)){const d=announcementDate(page,r,now);if(d)db.prepare("UPDATE opportunities SET announced_date=? WHERE id=? AND announced_date IS NULL").run(d,r.id);}
  const kind=s.kind||sources.find(x=>canonical(x.url)===url)?.kind;
- const digest=contentHash(kind?"parser-v4:"+page.html:provider+"-v3:"+JSON.stringify(pageInput(page)));
+ const digest=contentHash(kind?"parser-v4:"+page.html:provider+"-v4:"+JSON.stringify(pageInput(page)));
  const known=db.prepare("SELECT content_hash,result FROM processed_urls WHERE url=?").get(url);
  if(!kind&&known?.content_hash===digest&&known.result==="processed"&&!db.prepare("SELECT 1 FROM opportunities WHERE source_url=? AND demo=0 AND status='upcoming' AND julianday(last_checked)<julianday(?) - 2").get(page.url,now)){report.unchanged++;db.prepare("UPDATE opportunities SET last_checked=? WHERE source_url=? AND demo=0 AND status IN ('open','closed') AND deadline_evidence IS NOT NULL").run(now,page.url);finishCandidate(db,url);continue;}
  let records=kind?parseKnown({...s,kind},page,now):[];
@@ -80,6 +83,7 @@ try{
  }
  if(!records.length&&kind){invalidatePage(db,page.url);report.errors++;console.warn("Known page parser found no records:",new URL(url).hostname);continue;}
  publishPage(db,page.url,records,record=>saveOpportunity(db,{...record,announced_date:announcementDate(page,record,now)},page.url,now));report.saved+=records.length;
+ indexPage(db,page.url,input.text,now);
  finishCandidate(db,url);
  db.prepare("INSERT INTO processed_urls(url,content_hash,checked_at,result) VALUES(?,?,?,'processed') ON CONFLICT(url) DO UPDATE SET content_hash=excluded.content_hash,checked_at=excluded.checked_at,result=excluded.result").run(url,digest,now);
  }catch(e){report.errors++;deferCandidate(db,url,now,(s.attempts||0)+1);console.warn("Source check failed:",new URL(url).hostname,e.message);}
@@ -94,3 +98,9 @@ try{
  success=true;
 }finally{await session.finish(success);}
 
+
+if(process.env.DATABASE_URL){
+ try{console.log("Passages indexed:",await updateIndex());}
+ catch{console.error("Embedding refresh failed");process.exitCode=1;}
+ finally{await database().end();}
+}
