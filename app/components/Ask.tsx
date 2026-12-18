@@ -28,7 +28,7 @@ export function Ask({category}:{category:string}){
   </form>
   <div aria-live="polite">
     {error&&<p>Couldn’t search the sources. Try again or browse the directory.</p>}
-    {result&&(result.sources.length?<><h3>{result.mode==="extractive"?"Answers from official sources":"Related source passages"}</h3>
+    {result&&(result.sources.length?<><h3>{result.mode==="records"?"Application deadlines":result.mode==="extractive"?"Answers from official sources":"Related source passages"}</h3>
       {result.sources.map(s=><article key={s.id}>
        <a target="_blank" rel="noopener noreferrer" href={s.url}>{s.title}</a>
        <p>{s.answer}</p>

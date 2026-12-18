@@ -87,6 +87,8 @@ The deploy helper now uses the current repository name. An installation that sti
 
 ## Ask Rove and calendar safety
 
+For Cloudflare Workers AI, set ROVE_CF_ACCOUNT_ID and ROVE_CF_TOKEN in the private server environment for both web and discovery. Use a token scoped to Workers AI for the account. The pair selects BGE Base EN v1.5 and Gemma 4 26B A4B for retrieval and sentence selection, overriding the optional generic model settings. Keep both unset to use the existing provider or offline mode. This does not change the discovery extraction provider. Check that the account is on Workers Free before enabling to avoid overage charges. Queries and public passages may reach Cloudflare. The next hosted discovery runs populate the vector index. Named deadline questions use the catalogue directly and skip both inference calls.
+
 The directory supports grid and list views. Ask Rove searches recent, approved, open opportunities. SQLite uses keyword matching. PostgreSQL combines full-text search with pgvector similarity using deterministic topic features by default. A configured embeddings model replaces those features. The hosted worker indexes up to 256 changed passages per run. Queries ignore vectors from a different model.
 
 With no generation model, Ask returns source excerpts. An optional chat model selects exact sentences from those passages. The server checks every selection and supplies the URL. Deadline questions use the recorded deadline evidence. If an external model is enabled, its provider may receive questions and public source text. Keep personal details out of queries. Inference can incur charges. The Ask endpoint accepts 2 KB and limits requests to 30 per minute per process.
